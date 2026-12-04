@@ -1,7 +1,7 @@
 Available filters
 =====
 
-More than 250 photometric filters are currently available in ``MADYS``. The full set of filters that can be currently handled by the ``SampleObject`` class is reported in the Table below and accessible by calling the function :py:func:`info_filters`:
+About 300 photometric filters are currently available in ``MADYS``. The full set of filters that can be currently handled by the ``SampleObject`` class is reported in the Table below and accessible by calling the function :py:func:`info_filters`:
 
 
 .. code-block:: python
@@ -25,9 +25,12 @@ while information on a specific filter X can be returned by calling the same fun
 
 Please notice the case-sensitive spelling.
 
-.. note::
+In order for a filter to be employed for parameter determination, it has to be supported by the model of interest. You can check this using the function :py:func:`ModelHandler.available` with the keyword ``show_filters`` set to True. For example:
 
-   In order for a filter to be employed for parameter determination, it has to be supported by the model of interest. Please check it beforehand.
+.. code-block:: python
+
+   madys.ModelHandler.available('sonora-flame-skimmer', show_filters=True)
+
 
 .. list-table:: Available filters
    :header-rows: 1
@@ -44,1974 +47,2100 @@ Please notice the case-sensitive spelling.
    *  -  B
       -  bessell
       -  0.4525
-      -  1.317
+      -  1.3170
       -  Johnson-Cousins B-band filter
       -  Bessell, PASP 102, 1181 (1990)
-      -  Geneva, MIST, PARSEC, BT-Settl, SPOTS, STAREVOL, PM13
+      -  bt-settl, dartmouth, geneva, mist, parsec, parsec2, pm13, spots, starevol
    *  -  B_H
       -  bessell
-      -  1.63
+      -  1.6300
       -  0.1354
       -  Johnson-Cousins H-band filter
       -  Bessell & Brett, PASP 100, 1134 (1988)
-      -  PARSEC, SB12, BHAC15
+      -  bhac15, parsec, parsec2, sb12
    *  -  B_J
       -  bessell
-      -  1.22
+      -  1.2200
       -  0.2466
       -  Johnson-Cousins J-band filter
       -  Bessell & Brett, PASP 100, 1134 (1988)
-      -  PARSEC, SB12, BHAC15
+      -  bhac15, parsec, parsec2, sb12
    *  -  B_K
       -  bessell
-      -  2.19
+      -  2.1900
       -  0.0752
       -  Johnson-Cousins K-band filter
       -  Bessell & Brett, PASP 100, 1134 (1988)
-      -  PARSEC, SB12, BHAC15
+      -  bhac15, parsec, parsec2, sb12
    *  -  Bx
       -  bessell
       -  0.4537
-      -  1.268
+      -  1.2677
       -  Johnson-Cousins B_X-band filter
       -  Bessell, PASP 102, 1181 (1990)
-      -  PARSEC
+      -  parsec, parsec2
+   *  -  CFHT_CH4OFF
+      -  cfht
+      -  1.5883
+      -  0.1428
+      -  WIRCAM @ Canada-France-Hawaii Telescope CH4_off-band filter
+      -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
+      -  bhac15
+   *  -  CFHT_CH4ON
+      -  cfht
+      -  1.6910
+      -  0.1255
+      -  WIRCAM @ Canada-France-Hawaii Telescope CH4_on-band filter
+      -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
+      -  bhac15
    *  -  CFHT_H
       -  cfht
-      -  1.624
+      -  1.6244
       -  0.1364
       -  WIRCAM @ Canada-France-Hawaii Telescope H-band filter
       -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
-      -  BHAC15
+      -  bhac15
    *  -  CFHT_J
       -  cfht
-      -  1.252
+      -  1.2519
       -  0.2338
       -  WIRCAM @ Canada-France-Hawaii Telescope J-band filter
       -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
-      -  BHAC15
+      -  bhac15
    *  -  CFHT_K
       -  cfht
-      -  2.143
-      -  0.07813
+      -  2.1434
+      -  0.0781
       -  WIRCAM @ Canada-France-Hawaii Telescope Ks-band filter
       -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
-      -  BHAC15
+      -  bhac15
    *  -  CFHT_Y
       -  cfht
-      -  1.024
+      -  1.0242
       -  0.3543
       -  WIRCAM @ Canada-France-Hawaii Telescope Y-band filter
       -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
-      -  BHAC15
+      -  bhac15
    *  -  CFHT_Z
       -  cfht
       -  0.8793
       -  0.4707
       -  WIRCAM @ Canada-France-Hawaii Telescope Z-band filter
       -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
-      -  BHAC15
-   *  -  CFHT_CH4ON
-      -  cfht
-      -  1.691
-      -  0.1255
-      -  WIRCAM @ Canada-France-Hawaii Telescope CH4_on-band filter
-      -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
-      -  BHAC15
-   *  -  CFHT_CH4OFF
-      -  cfht
-      -  1.588
-      -  0.1428
-      -  WIRCAM @ Canada-France-Hawaii Telescope CH4_off-band filter
-      -  Puget et al., Proceedings of the SPIE, 5492, 978 (2004)
-      -  BHAC15
+      -  bhac15
    *  -  D51
       -  kepler
-      -  0.51
-      -  1.103
+      -  0.5100
+      -  1.1032
       -  Dunlap Observatory DD51 filter (510 nm)
       -  Brown et al., AJ 142, 112 (2011)
-      -  MIST
-   *  -  g
-      -  panstarrs
-      -  0.4957
-      -  1.155
-      -  Panstarrs DR1 g-band filter
-      -  Magnier et al., ApJS, 251, 6 (2020)
-      -  BHAC15, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  mist
    *  -  G
       -  gaia
       -  0.6419
-      -  0.789
+      -  0.7890
       -  Gaia (E)DR3 G-band filter
       -  Riello et al., A&A, 649, A3 (2021)
-      -  MIST, PARSEC
+      -  atmo2020, atmo2023, bex-atmo2023, mist, parsec, parsec2
    *  -  G2
       -  gaia
       -  0.6419
-      -  0.789
+      -  0.7890
       -  Gaia DR2 G-band filter
       -  Evans et al., A&A, 616, A4 (2018)
-      -  BHAC15, Geneva, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, SPOTS, STAREVOL, PM13
+      -  ames-cond, ames-dusty, bhac15, bt-settl, dartmouth, geneva, nextgen, pm13, spots, starevol
    *  -  Gbp
       -  gaia
       -  0.5387
-      -  1.002
+      -  1.0020
       -  Gaia (E)DR3 Gbp-band filter
       -  Riello et al., A&A, 649, A3 (2021)
-      -  MIST, PARSEC
+      -  atmo2020, atmo2023, bex-atmo2023, mist, parsec, parsec2
    *  -  Gbp2
       -  gaia
       -  0.5387
-      -  1.002
+      -  1.0020
       -  Gaia DR2 Gbp-band filter
       -  Evans et al., A&A, 616, A4 (2018)
-      -  BHAC15, Geneva, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, SPOTS, STAREVOL, PM13
+      -  ames-cond, ames-dusty, bhac15, bt-settl, dartmouth, geneva, nextgen, pm13, spots, starevol
    *  -  Grp
       -  gaia
       -  0.7667
-      -  0.589
+      -  0.5890
       -  Gaia (E)DR3 Grp-band filter
       -  Riello et al., A&A, 649, A3 (2021)
-      -  MIST, PARSEC
+      -  atmo2020, atmo2023, bex-atmo2023, mist, parsec, parsec2
    *  -  Grp2
       -  gaia
       -  0.7667
-      -  0.589
+      -  0.5890
       -  Gaia DR2 Grp-band filter
       -  Evans et al., A&A, 616, A4 (2018)
-      -  BHAC15, Geneva, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, SPOTS, STAREVOL, PM13
+      -  ames-cond, ames-dusty, bhac15, bt-settl, dartmouth, geneva, nextgen, pm13, spots, starevol
    *  -  H
       -  2mass
-      -  1.639
-      -  0.131
+      -  1.6393
+      -  0.1310
       -  2MASS H-band filter
       -  Skrutskie et al., AJ 131, 1163 (2006)
-      -  BHAC15, Geneva, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, SB12, Sonora Bobcat, SPOTS, STAREVOL, PM13
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex-atmo2023, bhac15, bt-settl, dartmouth, geneva, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, spots, starevol
    *  -  H_F090M
       -  hst
       -  0.9035
       -  0.4481
       -  NICMOS1 @ Hubble Space Telescope F090M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F098M
       -  hst
-      -  0.990
-      -  0.378
+      -  0.9900
+      -  0.3782
       -  WFC3_IR @ Hubble Space Telescope F098M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  ATMO 2020, ATMO 2023
+      -  atmo2020, atmo2023
    *  -  H_F110W
       -  hst
-      -  1.117
+      -  1.1170
       -  0.2966
       -  NICMOS1/NICMOS2/NICMOS3/WFC3_IR @ Hubble Space Telescope F110W filter
       -  Viana et al., HST Instrument Handbook (2009), Kimble et al., SPIE 7010, 70101E (2008)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F127M
       -  hst
-      -  1.275
-      -  0.225
+      -  1.2746
+      -  0.2252
       -  WFC3_IR @ Hubble Space Telescope F127M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  ATMO 2020, ATMO 2023
+      -  atmo2020, atmo2023
    *  -  H_F139M
       -  hst
-      -  1.385
-      -  0.190
+      -  1.3846
+      -  0.1898
       -  WFC3_IR @ Hubble Space Telescope F139M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  ATMO 2020, ATMO 2023
+      -  atmo2020, atmo2023
    *  -  H_F153M
       -  hst
-      -  1.534
-      -  0.154
+      -  1.5337
+      -  0.1536
       -  WFC3_IR @ Hubble Space Telescope F153M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  ATMO 2020, ATMO 2023
+      -  atmo2020, atmo2023
    *  -  H_F160W
       -  hst
-      -  1.526
+      -  1.5258
       -  0.1556
       -  NICMOS1/NICMOS2/NICMOS3 @ Hubble Space Telescope F160W filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F165M
       -  hst
-      -  1.648
+      -  1.6480
       -  0.1323
       -  NICMOS1 @ Hubble Space Telescope F165M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F187W
       -  hst
-      -  1.871
+      -  1.8714
       -  0.1017
       -  NICMOS2 @ Hubble Space Telescope F187W filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F205W
       -  hst
-      -  2.064
-      -  0.08368
+      -  2.0636
+      -  0.0837
       -  NICMOS2 @ Hubble Space Telescope F205W filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F207M
       -  hst
-      -  2.082
-      -  0.08233
+      -  2.0821
+      -  0.0823
       -  NICMOS2 @ Hubble Space Telescope F207M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F222M
       -  hst
-      -  2.218
-      -  0.07357
+      -  2.2175
+      -  0.0736
       -  NICMOS2/NICMOS3 @ Hubble Space Telescope F222M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F237M
       -  hst
-      -  2.369
-      -  0.06569
+      -  2.3691
+      -  0.0657
       -  NICMOS2 @ Hubble Space Telescope F237M filter
       -  Viana et al., HST Instrument Handbook (2009)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F253M
       -  hst
       -  0.2549
-      -  2.242
+      -  2.2417
       -  FOC (f/96 detector) @ Hubble Space Telescope F253M filter
       -  Paresce, Hubble Space Telescope: Faint object camera instrument handbook. Version 2.0 (1990)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F300W
       -  hst
       -  0.2985
-      -  1.825
+      -  1.8250
       -  WFPC2-PC @ Hubble Space Telescope F300W filter
       -  Holtzman et al., PASP 107, 1065 (1995)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F336W
       -  hst
       -  0.3344
-      -  1.665
+      -  1.6653
       -  WFC3_UVIS1/WFC3_UVIS2/WFPC1-PC/WFPC1-WF/WFPC2-PC @ Hubble Space Telescope F336W filter
       -  Kimble et al., SPIE 7010, 70101E (2008); Holtzman et al., PASP 107, 1065 (1995); Griffiths, Hubble Space Telescope: Wide field and planetary camera instrument handbook. Version 2.1 (1990)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F346M
       -  hst
       -  0.3475
-      -  1.618
+      -  1.6178
       -  FOC (f/96 detector) @ Hubble Space Telescope F346M filter
       -  Paresce, Hubble Space Telescope: Faint object camera instrument handbook. Version 2.0 (1990)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F439W
       -  hst
       -  0.4312
-      -  1.338
+      -  1.3384
       -  WFPC1-PC/WFPC1-WF @ Hubble Space Telescope F439W filter
       -  Griffiths, Hubble Space Telescope: Wide field and planetary camera instrument handbook. Version 2.1 (1990)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F555W
       -  hst
       -  0.5443
-      -  1.013
+      -  1.0129
       -  ACS_HRC/WFC3_UVIS1/WFC3_UVIS2/WFPC1-PC/WFPC1-WF/WFPC2-PC @ Hubble Space Telescope F555W filter
       -  Ford et al., Proc. SPIE 2807, 184 (1996); Kimble et al., SPIE 7010, 70101E (2008); Griffiths, Hubble Space Telescope: Wide field and planetary camera instrument handbook. Version 2.1 (1990); Holtzman et al., PASP 107, 1065 (1995)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F606W
       -  hst
       -  0.6001
       -  0.8825
       -  ACS_HRC/ACS_WFC/WFC3_UVIS1/WFC3_UVIS2/WFPC1-PC/WFPC1-WF/WFPC2-PC @ Hubble Space Telescope F606W filter
       -  Ford et al., Proc. SPIE 2807, 184 (1996); Kimble et al., SPIE 7010, 70101E (2008); Griffiths, Hubble Space Telescope: Wide field and planetary camera instrument handbook. Version 2.1 (1990); Holtzman et al., PASP 107, 1065 (1995)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F675W
       -  hst
       -  0.6718
       -  0.7431
       -  WFPC1-PC/WFPC1-WF/WFPC2-PC @ Hubble Space Telescope F675W filter
       -  Griffiths, Hubble Space Telescope: Wide field and planetary camera instrument handbook. Version 2.1 (1990); Holtzman et al., PASP 107, 1065 (1995)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F785LP
       -  hst
       -  0.8687
       -  0.4811
       -  WFPC1-PC/WFPC1-WF/WFPC2-PC @ Hubble Space Telescope F785LP filter
       -  Griffiths, Hubble Space Telescope: Wide field and planetary camera instrument handbook. Version 2.1 (1990); Holtzman et al., PASP 107, 1065 (1995)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  H_F814W
       -  hst
       -  0.7996
       -  0.5568
       -  ACS_HRC/ACS_WFC/WFC3_UVIS1/WFC3_UVIS2/WFPC1-PC/WFPC1-WF @ Hubble Space Telescope F675W filter
       -  Ford et al., Proc. SPIE 2807, 184 (1996); Kimble et al., SPIE 7010, 70101E (2008); Griffiths, Hubble Space Telescope: Wide field and planetary camera instrument handbook. Version 2.1 (1990)
-      -  AMES-Cond, AMES-Dusty
+      -  ames-cond, ames-dusty
    *  -  Hp
       -  hipparcos
       -  0.5025
-      -  1.124
+      -  1.1240
       -  Hipparcos Hp-band filter
       -  Perryman et al., A&A 323, 49 (1997)
-      -  MIST
+      -  mist
    *  -  I
       -  bessell
       -  0.8028
       -  0.5529
       -  Johnson-Cousins I-band filter
       -  Bessell, PASP 102, 1181 (1990)
-      -  Geneva, MIST, PARSEC, BT-Settl, SPOTS, STAREVOL, PM13, BHAC15, BEX
-   *  -  i
-      -  panstarrs
-      -  0.7522
-      -  0.628
-      -  Panstarrs DR1 i-band filter
-      -  Magnier et al., ApJS, 251, 6 (2020)
-      -  BHAC15, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  bex, bhac15, bt-settl, dartmouth, geneva, mist, parsec, parsec2, pm13, spots, starevol
+   *  -  IRAC1
+      -  spitzer
+      -  3.5378
+      -  0.0372
+      -  Spitzer IRAC-Channel 1 filter (3.6 micron)
+      -  Fazio et al., ApJS, 154, 10 (2004)
+      -  atmo2020, atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer, sonora-red-diamondback
+   *  -  IRAC2
+      -  spitzer
+      -  4.4780
+      -  0.0296
+      -  Spitzer IRAC-Channel 2 filter (4.5 micron)
+      -  Fazio et al., ApJS, 154, 10 (2004)
+      -  atmo2020, atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer, sonora-red-diamondback
+   *  -  IRAC3
+      -  spitzer
+      -  5.6962
+      -  0.0255
+      -  Spitzer IRAC-Channel 3 filter (5.8 micron)
+      -  Fazio et al., ApJS, 154, 10 (2004)
+      -  bhac15, parsec, parsec2, sonora-flame-skimmer, sonora-red-diamondback
+   *  -  IRAC4
+      -  spitzer
+      -  7.7978
+      -  0.0274
+      -  Spitzer IRAC-Channel 4 filter (8.0 micron)
+      -  Fazio et al., ApJS, 154, 10 (2004)
+      -  bhac15, parsec, parsec2, sonora-flame-skimmer, sonora-red-diamondback
+   *  -  IRSblue
+      -  spitzer
+      -  15.7663
+      -  0.0278
+      -  Spitzer IRS blue channel
+      -  Houck, ApJS 154, 18 (2004)
+      -  bhac15
+   *  -  IRSred
+      -  spitzer
+      -  22.4764
+      -  0.0338
+      -  Spitzer IRS red channel
+      -  Houck, ApJS 154, 18 (2004)
+      -  bhac15
    *  -  I_c
       -  tess
       -  0.7698
       -  0.5943
       -  TESS I_c-band filter
       -  Ricker et al., JATIS 1, 014003 (2015)
-      -  MIST
-   *  -  IRAC1
-      -  spitzer
-      -  3.538
-      -  0.03723
-      -  Spitzer IRAC-Channel 1 filter (3.6 micron)
-      -  Fazio et al., ApJS, 154, 10 (2004)
-      -  ATMO2020, BHAC15, PARSEC
-   *  -  IRAC2
-      -  spitzer
-      -  4.478
-      -  0.02958
-      -  Spitzer IRAC-Channel 2 filter (4.5 micron)
-      -  Fazio et al., ApJS, 154, 10 (2004)
-      -  ATMO2020, BHAC15, PARSEC
-   *  -  IRAC3
-      -  spitzer
-      -  5.696
-      -  0.02553
-      -  Spitzer IRAC-Channel 3 filter (5.8 micron)
-      -  Fazio et al., ApJS, 154, 10 (2004)
-      -  BHAC15, PARSEC
-   *  -  IRAC4
-      -  spitzer
-      -  7.798
-      -  0.02743
-      -  Spitzer IRAC-Channel 4 filter (8.0 micron)
-      -  Fazio et al., ApJS, 154, 10 (2004)
-      -  BHAC15, PARSEC
-   *  -  IRSblue
-      -  spitzer
-      -  15.77
-      -  0.02775
-      -  Spitzer IRS blue channel
-      -  Houck, ApJS 154, 18 (2004)
-      -  BHAC15
-   *  -  IRSred
-      -  spitzer
-      -  22.48
-      -  0.0338
-      -  Spitzer IRS red channel
-      -  Houck, ApJS 154, 18 (2004)
-      -  BHAC15
+      -  mist
    *  -  J
       -  2mass
-      -  1.234
-      -  0.243
+      -  1.2345
+      -  0.2430
       -  2MASS J-band filter
       -  Skrutskie et al., AJ 131, 1163 (2006)
-      -  BHAC15, Geneva, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, SB12, Sonora Bobcat, SPOTS, STAREVOL, PM13
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex-atmo2023, bhac15, bt-settl, dartmouth, geneva, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, spots, starevol
    *  -  K
       -  2mass
-      -  2.176
-      -  0.078
+      -  2.1757
+      -  0.0780
       -  2MASS K-band filter
       -  Skrutskie et al., AJ 131, 1163 (2006)
-      -  BHAC15, Geneva, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, SB12, Sonora Bobcat, SPOTS, STAREVOL, PM13
-   *  -  Keck_J
-      -  keck_nirc2
-      -  1.250
-      -  0.234
-      -  Keck-NIRC2 J-band filter
-      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
-      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex-atmo2023, bhac15, bt-settl, dartmouth, geneva, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, spots, starevol
    *  -  Keck_H
       -  keck_nirc2
-      -  1.636
-      -  0.134
+      -  1.6358
+      -  0.1344
       -  Keck-NIRC2 H-band filter
       -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
-      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+      -  atmo2023, bex-atmo2023, sonora-flame-skimmer
+   *  -  Keck_J
+      -  keck_nirc2
+      -  1.2502
+      -  0.2345
+      -  Keck-NIRC2 J-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  atmo2023, bex-atmo2023, sonora-flame-skimmer
+   *  -  Keck_K
+      -  keck_nirc2
+      -  2.2025
+      -  0.0745
+      -  Keck-NIRC2 K-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  Keck_Kp
       -  keck_nirc2
-      -  2.127
-      -  0.079
+      -  2.1272
+      -  0.0792
       -  Keck-NIRC2 K'-band filter
       -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
-      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+      -  atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  Keck_Ks
       -  keck_nirc2
-      -  2.150
-      -  0.078
+      -  2.1500
+      -  0.0777
       -  Keck-NIRC2 K''-band filter
       -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
-      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+      -  atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  Keck_Lp
       -  keck_nirc2
-      -  3.787
-      -  0.035
+      -  3.7869
+      -  0.0346
       -  Keck-NIRC2 L'-band filter
       -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
-      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+      -  atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  Keck_Ms
       -  keck_nirc2
-      -  4.671
-      -  0.029
+      -  4.6705
+      -  0.0286
       -  Keck-NIRC2 M''-band filter
       -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
-      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+      -  atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  Kp
       -  kepler
       -  0.6303
       -  0.8202
       -  Kepler K_p-band filter
       -  Koch et al., ApJ 713, 79 (2010)
-      -  MIST
+      -  mist
    *  -  L
       -  bessell
-      -  3.45
-      -  0.03833
+      -  3.4500
+      -  0.0383
       -  Johnson-Cousins L-band filter
       -  Bessell & Brett, PASP 100, 1134 (1988)
-      -  PARSEC, BHAC15
-   *  -  logg
-      -  hr
-      -  -
-      -  -
-      -  surface gravity of the object [log10[gcm-2]]
-      -  -
-      -  all
-   *  -  logL
-      -  hr
-      -  -
-      -  -
-      -  bolometric luminosity of the object [log10[L_sun]]
-      -  -
-      -  all
-   *  -  logR
-      -  hr
-      -  -
-      -  -
-      -  log10(radius) of the object (unit: R_sun or R_jup)
-      -  -
-      -  all
-   *  -  logT
-      -  hr
-      -  -
-      -  -
-      -  log10(effective temperature) of the object (unit: K)
-      -  -
-      -  all
+      -  bhac15, parsec, parsec2
    *  -  Lp
       -  bessell
-      -  3.8
-      -  0.03444
+      -  3.8000
+      -  0.0344
       -  Johnson-Cousins L'-band filter
       -  Bessell & Brett, PASP 100, 1134 (1988)
-      -  PARSEC, SB12, BHAC15
+      -  bhac15, parsec, parsec2, sb12
    *  -  M
       -  bessell
-      -  4.75
-      -  0.02827
+      -  4.7500
+      -  0.0283
       -  Johnson-Cousins K-band filter
       -  Bessell & Brett, PASP 100, 1134 (1988)
-      -  PARSEC, SB12, BHAC15
-   *  -  MIPS24
-      -  spitzer
-      -  23.59
-      -  0.03239
-      -  Spitzer MIPS band at 24 micron
-      -  Rieke et al., ApJS 154, 25 (2004)
-      -  BHAC15, PARSEC
-   *  -  MIPS70
-      -  spitzer
-      -  70.89
-      -  -
-      -  Spitzer MIPS band at 70 micron
-      -  Rieke et al., ApJS 154, 25 (2004)
-      -  BHAC15, PARSEC
+      -  bhac15, parsec, parsec2, sb12
+   *  -  METIS_Lp
+      -  elt_metis
+      -  3.8250
+      -  0.0342
+      -  METIS @ ELT L'-band filter (tophat function, temporary)
+      -  Carlomagno et al., JATIS 6, 035005 (2020)
+      -  atmo2023, bex-atmo2023
+   *  -  METIS_Mp
+      -  elt_metis
+      -  4.8000
+      -  0.0281
+      -  METIS @ ELT M'-band filter (tophat function, temporary)
+      -  Carlomagno et al., JATIS 6, 035005 (2020)
+      -  atmo2023, bex-atmo2023
+   *  -  METIS_N1
+      -  elt_metis
+      -  8.6500
+      -  0.0431
+      -  METIS @ ELT N1-band filter (tophat function, temporary)
+      -  Carlomagno et al., JATIS 6, 035005 (2020)
+      -  atmo2023, bex-atmo2023
+   *  -  METIS_N2
+      -  elt_metis
+      -  11.2500
+      -  0.0488
+      -  METIS @ ELT N2-band filter (tophat function, temporary)
+      -  Carlomagno et al., JATIS 6, 035005 (2020)
+      -  atmo2023, bex-atmo2023
    *  -  MIPS160
       -  spitzer
-      -  155.0
-      -  -
+      -  155.0000
+      -  0.0000
       -  Spitzer MIPS band at 160 micron
       -  Rieke et al., ApJS 154, 25 (2004)
-      -  BHAC15, PARSEC
+      -  bhac15, parsec, parsec2
+   *  -  MIPS24
+      -  spitzer
+      -  23.5935
+      -  0.0324
+      -  Spitzer MIPS band at 24 micron
+      -  Rieke et al., ApJS 154, 25 (2004)
+      -  bhac15, parsec, parsec2
+   *  -  MIPS70
+      -  spitzer
+      -  70.8908
+      -  0.0000
+      -  Spitzer MIPS band at 70 micron
+      -  Rieke et al., ApJS 154, 25 (2004)
+      -  bhac15, parsec, parsec2
    *  -  MIRI_c_F1065C
-      -  jwst_miri_c
-      -  10.56
-      -  0.06661
+      -  jwst_miri
+      -  10.5628
+      -  0.0666
       -  MIRI @ James Webb Space Telescope F1065C coronagraphic filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  MIRI_c_F1140C
-      -  jwst_miri_c
-      -  11.31
-      -  0.04762
+      -  jwst_miri
+      -  11.3103
+      -  0.0476
       -  MIRI @ James Webb Space Telescope F1140C coronagraphic filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  MIRI_c_F1550C
-      -  jwst_miri_c
-      -  15.52
-      -  0.02682
+      -  jwst_miri
+      -  15.5168
+      -  0.0268
       -  MIRI @ James Webb Space Telescope F1550C coronagraphic filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  MIRI_c_F2300C
-      -  jwst_miri_c
-      -  22.64
-      -  0.03358
+      -  jwst_miri
+      -  22.6446
+      -  0.0336
       -  MIRI @ James Webb Space Telescope F2300C coronagraphic filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020
-   *  -  MIRI_p_F560W
-      -  jwst_miri_p
-      -  5.635
-      -  0.02564
-      -  MIRI @ James Webb Space Telescope F560W photometric filter
-      -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
-   *  -  MIRI_p_F770W
-      -  jwst_miri_p
-      -  7.639
-      -  0.02627
-      -  MIRI @ James Webb Space Telescope F770W photometric filter
-      -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
+      -  atmo2020, atmo2023, bex-atmo2023, sonora-flame-skimmer
    *  -  MIRI_p_F1000W
-      -  jwst_miri_p
-      -  9.953
-      -  0.08093
+      -  jwst_miri
+      -  9.9531
+      -  0.0809
       -  MIRI @ James Webb Space Telescope F1000W photometric filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  MIRI_p_F1130W
-      -  jwst_miri_p
-      -  11.31
-      -  0.04765
+      -  jwst_miri
+      -  11.3085
+      -  0.0477
       -  MIRI @ James Webb Space Telescope F1130W photometric filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  MIRI_p_F1280W
-      -  jwst_miri_p
-      -  12.81
-      -  0.02974
+      -  jwst_miri
+      -  12.8101
+      -  0.0297
       -  MIRI @ James Webb Space Telescope F1280W photometric filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  MIRI_p_F1500W
-      -  jwst_miri_p
-      -  15.06
-      -  0.02556
+      -  jwst_miri
+      -  15.0635
+      -  0.0256
       -  MIRI @ James Webb Space Telescope F1500W photometric filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  MIRI_p_F1800W
-      -  jwst_miri_p
-      -  17.98
-      -  0.03657
+      -  jwst_miri
+      -  17.9837
+      -  0.0366
       -  MIRI @ James Webb Space Telescope F1800W photometric filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  MIRI_p_F2100W
-      -  jwst_miri_p
-      -  20.8
-      -  0.03604
+      -  jwst_miri
+      -  20.7950
+      -  0.0360
       -  MIRI @ James Webb Space Telescope F2100W photometric filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  MIRI_p_F2550W
-      -  jwst_miri_p
-      -  25.36
-      -  0.03036
+      -  jwst_miri
+      -  25.3640
+      -  0.0304
       -  MIRI @ James Webb Space Telescope F2550W photometric filter
       -  Rieke et al., PASP 127, 584 (2015)
-      -  ATMO2020, BHAC15, BEX
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
+   *  -  MIRI_p_F560W
+      -  jwst_miri
+      -  5.6353
+      -  0.0256
+      -  MIRI @ James Webb Space Telescope F560W photometric filter
+      -  Rieke et al., PASP 127, 584 (2015)
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
+   *  -  MIRI_p_F770W
+      -  jwst_miri
+      -  7.6393
+      -  0.0263
+      -  MIRI @ James Webb Space Telescope F770W photometric filter
+      -  Rieke et al., PASP 127, 584 (2015)
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  MKO_H
       -  mko
-      -  1.623
+      -  1.6229
       -  0.1366
-      -  Mauna Key Observatory NIR H-band filter
+      -  Mauna Key Observatory NSFCam H-band filter
       -  Tokunaga et al., PASP, 114, 180 (2002)
-      -  ATMO2020
+      -  atmo2020, atmo2023, sonora-flame-skimmer, sonora-red-diamondback
    *  -  MKO_J
       -  mko
-      -  1.246
+      -  1.2457
       -  0.2362
-      -  Mauna Key Observatory NIR J-band filter
+      -  Mauna Key Observatory NSFCam J-band filter
       -  Tokunaga et al., PASP, 114, 180 (2002)
-      -  ATMO2020
+      -  atmo2020, atmo2023, sonora-flame-skimmer, sonora-red-diamondback
    *  -  MKO_K
       -  mko
-      -  2.194
-      -  0.07497
-      -  Mauna Key Observatory NIR K-band filter
+      -  2.1939
+      -  0.0750
+      -  Mauna Key Observatory NSFCam K-band filter
       -  Tokunaga et al., PASP, 114, 180 (2002)
-      -  ATMO2020
+      -  atmo2020, atmo2023, sonora-flame-skimmer, sonora-red-diamondback
+   *  -  MKO_Kp
+      -  mko
+      -  21049.9200
+      -  0.0000
+      -  Mauna Key Observatory NSFCam Kp-band filter
+      -  Tokunaga et al., PASP, 114, 180 (2002)
+      -  sonora-red-diamondback
+   *  -  MKO_Ks
+      -  mko
+      -  21396.1300
+      -  0.0000
+      -  Mauna Key Observatory NSFCam Ks-band filter
+      -  Tokunaga et al., PASP, 114, 180 (2002)
+      -  sonora-red-diamondback
    *  -  MKO_Lp
       -  mko
-      -  3.757
-      -  0.03485
-      -  Mauna Key Observatory NIR L'-band filter
+      -  3.7572
+      -  0.0349
+      -  Mauna Key Observatory NSFCam L'-band filter
       -  Tokunaga et al., PASP, 114, 180 (2002)
-      -  ATMO2020
+      -  atmo2020, atmo2023, sonora-flame-skimmer, sonora-red-diamondback
    *  -  MKO_Mp
       -  mko
-      -  4.683
-      -  0.02857
-      -  Mauna Key Observatory NIR M'-band filter
+      -  4.6830
+      -  0.0286
+      -  Mauna Key Observatory NSFCam M'-band filter
       -  Tokunaga et al., PASP, 114, 180 (2002)
-      -  ATMO2020
+      -  atmo2020, atmo2023, sonora-flame-skimmer, sonora-red-diamondback
    *  -  MKO_Y
       -  mko
-      -  1.02
+      -  1.0200
       -  0.3573
-      -  Mauna Key Observatory NIR Y-band filter
+      -  Mauna Key Observatory NSFCam Y-band filter
       -  Hillenbrand et al., PASP, 114, 708 (2002)
-      -  ATMO2020
+      -  atmo2020, atmo2023, sonora-red-diamondback
    *  -  N
       -  bessell
-      -  10.4
-      -  0.07139
+      -  10.4000
+      -  0.0714
       -  Johnson-Cousins K-band filter
       -  Bessell & Brett, PASP 100, 1134 (1988)
-      -  PARSEC, SB12
-   *  -  NIRCAM_c210_F182M
-      -  jwst_nircam_c210
-      -  1.839
+      -  sb12
+   *  -  NACO_H
+      -  naco
+      -  1.6495
+      -  0.1321
+      -  SPHERE NACO @ VLT H filter
+      -  Lenzen et al., Proc. SPIE 4841 (2003)
+      -  bex, sonora-flame-skimmer
+   *  -  NACO_J
+      -  naco
+      -  1.2578
+      -  0.2315
+      -  SPHERE NACO @ VLT J filter
+      -  Lenzen et al., Proc. SPIE 4841 (2003)
+      -  bex, sonora-flame-skimmer
+   *  -  NACO_K
+      -  naco
+      -  2.1366
+      -  0.0786
+      -  SPHERE NACO @ VLT Ks filter
+      -  Lenzen et al., Proc. SPIE 4841 (2003)
+      -  bex, sonora-flame-skimmer
+   *  -  NACO_L
+      -  naco
+      -  3.7914
+      -  0.0345
+      -  SPHERE NACO @ VLT Lp filter
+      -  Lenzen et al., Proc. SPIE 4841 (2003)
+      -  bex, sonora-flame-skimmer
+   *  -  NACO_M
+      -  naco
+      -  4.7709
+      -  0.0282
+      -  SPHERE NACO @ VLT Mp filter
+      -  Lenzen et al., Proc. SPIE 4841 (2003)
+      -  bex, sonora-flame-skimmer
+   *  -  NIRCAM_c_F182M
+      -  jwst_nircam
+      -  1.8393
       -  0.1058
-      -  NIRCAM @ James Webb Space Telescope F182M filter with 210R mask
+      -  NIRCAM @ James Webb Space Telescope F182M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c210_F187N
-      -  jwst_nircam_c210
-      -  1.874
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F187N
+      -  jwst_nircam
+      -  1.8740
       -  0.1018
-      -  NIRCAM @ James Webb Space Telescope F187N filter with 210R mask
+      -  NIRCAM @ James Webb Space Telescope F187N filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c210_F200W
-      -  jwst_nircam_c210
-      -  1.969
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F200W
+      -  jwst_nircam
+      -  1.9694
       -  0.0919
-      -  NIRCAM @ James Webb Space Telescope F200W filter with 210R mask
+      -  NIRCAM @ James Webb Space Telescope F200W filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c210_F210M
-      -  jwst_nircam_c210
-      -  2.092
-      -  0.08166
-      -  NIRCAM @ James Webb Space Telescope F210M filter with 210R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F210M
+      -  jwst_nircam
+      -  2.0915
+      -  0.0817
+      -  NIRCAM @ James Webb Space Telescope F210M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c210_F212N
-      -  jwst_nircam_c210
-      -  2.121
-      -  0.07962
-      -  NIRCAM @ James Webb Space Telescope F212N filter with 210R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F212N
+      -  jwst_nircam
+      -  2.1210
+      -  0.0796
+      -  NIRCAM @ James Webb Space Telescope F212N filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F250M
-      -  jwst_nircam_c335
-      -  2.501
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F250M
+      -  jwst_nircam
+      -  2.5008
       -  0.0601
-      -  NIRCAM @ James Webb Space Telescope F250M filter with 335R mask
+      -  NIRCAM @ James Webb Space Telescope F250M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F300M
-      -  jwst_nircam_c335
-      -  2.982
-      -  0.04618
-      -  NIRCAM @ James Webb Space Telescope F300M filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F277W
+      -  jwst_nircam
+      -  2.7289
+      -  0.0525
+      -  NIRCAM @ James Webb Space Telescope F277W filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F322W2
-      -  jwst_nircam_c335
-      -  3.075
-      -  0.04429
-      -  NIRCAM @ James Webb Space Telescope F322W2 filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F300M
+      -  jwst_nircam
+      -  2.9818
+      -  0.0462
+      -  NIRCAM @ James Webb Space Telescope F300M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F335M
-      -  jwst_nircam_c335
-      -  3.354
-      -  0.03965
-      -  NIRCAM @ James Webb Space Telescope F335M filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F322W2
+      -  jwst_nircam
+      -  3.0751
+      -  0.0443
+      -  NIRCAM @ James Webb Space Telescope F322W2 filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F356W
-      -  jwst_nircam_c335
-      -  3.529
-      -  0.03734
-      -  NIRCAM @ James Webb Space Telescope F356W filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F335M
+      -  jwst_nircam
+      -  3.3538
+      -  0.0396
+      -  NIRCAM @ James Webb Space Telescope F335M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F360M
-      -  jwst_nircam_c335
-      -  3.615
-      -  0.03634
-      -  NIRCAM @ James Webb Space Telescope F360M filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F356W
+      -  jwst_nircam
+      -  3.5290
+      -  0.0373
+      -  NIRCAM @ James Webb Space Telescope F356W filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F410M
-      -  jwst_nircam_c335
-      -  4.072
-      -  0.03216
-      -  NIRCAM @ James Webb Space Telescope F410M filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F360M
+      -  jwst_nircam
+      -  3.6151
+      -  0.0363
+      -  NIRCAM @ James Webb Space Telescope F360M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F430M
-      -  jwst_nircam_c335
-      -  4.278
-      -  0.03075
-      -  NIRCAM @ James Webb Space Telescope F430M filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F410M
+      -  jwst_nircam
+      -  4.0720
+      -  0.0322
+      -  NIRCAM @ James Webb Space Telescope F410M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F444W
-      -  jwst_nircam_c335
-      -  4.344
-      -  0.03034
-      -  NIRCAM @ James Webb Space Telescope F444W filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F430M
+      -  jwst_nircam
+      -  4.2775
+      -  0.0307
+      -  NIRCAM @ James Webb Space Telescope F430M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F460M
-      -  jwst_nircam_c335
-      -  4.627
-      -  0.02883
-      -  NIRCAM @ James Webb Space Telescope F460M filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F444W
+      -  jwst_nircam
+      -  4.3442
+      -  0.0303
+      -  NIRCAM @ James Webb Space Telescope F444W filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c335_F480M
-      -  jwst_nircam_c335
-      -  4.812
-      -  0.02801
-      -  NIRCAM @ James Webb Space Telescope F480M filter with 335R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F460M
+      -  jwst_nircam
+      -  4.6268
+      -  0.0288
+      -  NIRCAM @ James Webb Space Telescope F460M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F250M
-      -  jwst_nircam_c430
-      -  2.501
-      -  0.0601
-      -  NIRCAM @ James Webb Space Telescope F250M filter with 430R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_c_F480M
+      -  jwst_nircam
+      -  4.8123
+      -  0.0280
+      -  NIRCAM @ James Webb Space Telescope F480M filter
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F300M
-      -  jwst_nircam_c430
-      -  2.982
-      -  0.04618
-      -  NIRCAM @ James Webb Space Telescope F300M filter with 430R mask
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRCAM_p_F070W
+      -  jwst_nircam
+      -  0.7040
+      -  0.6919
+      -  NIRCAM @ James Webb Space Telescope F070W filter, mean of (A,B)
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F322W2
-      -  jwst_nircam_c430
-      -  3.075
-      -  0.04429
-      -  NIRCAM @ James Webb Space Telescope F322W2 filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F335M
-      -  jwst_nircam_c430
-      -  3.354
-      -  0.03965
-      -  NIRCAM @ James Webb Space Telescope F335M filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F356W
-      -  jwst_nircam_c430
-      -  3.529
-      -  0.03734
-      -  NIRCAM @ James Webb Space Telescope F356W filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F360M
-      -  jwst_nircam_c430
-      -  3.615
-      -  0.03634
-      -  NIRCAM @ James Webb Space Telescope F360M filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F410M
-      -  jwst_nircam_c430
-      -  4.072
-      -  0.03216
-      -  NIRCAM @ James Webb Space Telescope F410M filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F430M
-      -  jwst_nircam_c430
-      -  4.278
-      -  0.03075
-      -  NIRCAM @ James Webb Space Telescope F430M filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F444W
-      -  jwst_nircam_c430
-      -  4.344
-      -  0.03034
-      -  NIRCAM @ James Webb Space Telescope F444W filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F460M
-      -  jwst_nircam_c430
-      -  4.627
-      -  0.02883
-      -  NIRCAM @ James Webb Space Telescope F460M filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_c430_F480M
-      -  jwst_nircam_c430
-      -  4.812
-      -  0.02801
-      -  NIRCAM @ James Webb Space Telescope F480M filter with 430R mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F250M
-      -  jwst_nircam_clwb
-      -  2.501
-      -  0.0601
-      -  NIRCAM @ James Webb Space Telescope F250M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F277W
-      -  jwst_nircam_clwb
-      -  2.729
-      -  0.05247
-      -  NIRCAM @ James Webb Space Telescope F277W filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F300M
-      -  jwst_nircam_clwb
-      -  2.982
-      -  0.04618
-      -  NIRCAM @ James Webb Space Telescope F300M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F335M
-      -  jwst_nircam_clwb
-      -  3.354
-      -  0.03965
-      -  NIRCAM @ James Webb Space Telescope F335M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F356W
-      -  jwst_nircam_clwb
-      -  3.529
-      -  0.03734
-      -  NIRCAM @ James Webb Space Telescope F356W filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F360M
-      -  jwst_nircam_clwb
-      -  3.615
-      -  0.03634
-      -  NIRCAM @ James Webb Space Telescope F360M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F410M
-      -  jwst_nircam_clwb
-      -  4.072
-      -  0.03216
-      -  NIRCAM @ James Webb Space Telescope F410M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F430M
-      -  jwst_nircam_clwb
-      -  4.278
-      -  0.03075
-      -  NIRCAM @ James Webb Space Telescope F430M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F444W
-      -  jwst_nircam_clwb
-      -  4.344
-      -  0.03034
-      -  NIRCAM @ James Webb Space Telescope F444W filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F460M
-      -  jwst_nircam_clwb
-      -  4.627
-      -  0.02883
-      -  NIRCAM @ James Webb Space Telescope F460M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cLWB_F480M
-      -  jwst_nircam_clwb
-      -  4.812
-      -  0.02801
-      -  NIRCAM @ James Webb Space Telescope F480M filter with LWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cSWB_F182M
-      -  jwst_nircam_cswb
-      -  1.839
-      -  0.1058
-      -  NIRCAM @ James Webb Space Telescope F182M filter with SWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cSWB_F187N
-      -  jwst_nircam_cswb
-      -  1.874
-      -  0.1018
-      -  NIRCAM @ James Webb Space Telescope F187N filter with SWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cSWB_F200W
-      -  jwst_nircam_cswb
-      -  1.969
-      -  0.0919
-      -  NIRCAM @ James Webb Space Telescope F200W filter with SWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cSWB_F210M
-      -  jwst_nircam_cswb
-      -  2.092
-      -  0.08166
-      -  NIRCAM @ James Webb Space Telescope F210M filter with SWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
-   *  -  NIRCAM_cSWB_F212N
-      -  jwst_nircam_cswb
-      -  2.121
-      -  0.07962
-      -  NIRCAM @ James Webb Space Telescope F212N filter with SWB mask
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F070Wa
-      -  jwst_nircam_pa
-      -  0.704
+      -  jwst_nircam
+      -  0.7040
       -  0.6919
       -  NIRCAM @ James Webb Space Telescope F070W filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F070Wab
-      -  jwst_nircam_pab
-      -  0.704
-      -  0.6919
-      -  NIRCAM @ James Webb Space Telescope F070W filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F070Wb
-      -  jwst_nircam_pb
-      -  0.704
+      -  jwst_nircam
+      -  0.7040
       -  0.6919
       -  NIRCAM @ James Webb Space Telescope F070W filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F090W
+      -  jwst_nircam
+      -  0.9004
+      -  0.4523
+      -  NIRCAM @ James Webb Space Telescope F090W filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F090Wa
-      -  jwst_nircam_pa
+      -  jwst_nircam
       -  0.9004
       -  0.4523
       -  NIRCAM @ James Webb Space Telescope F090W filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F090Wab
-      -  jwst_nircam_pab
-      -  0.9004
-      -  0.4523
-      -  NIRCAM @ James Webb Space Telescope F090W filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F090Wb
-      -  jwst_nircam_pb
+      -  jwst_nircam
       -  0.9004
       -  0.4523
       -  NIRCAM @ James Webb Space Telescope F090W filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F115W
+      -  jwst_nircam
+      -  1.1504
+      -  0.2785
+      -  NIRCAM @ James Webb Space Telescope F115W filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F115Wa
-      -  jwst_nircam_pa
-      -  1.15
+      -  jwst_nircam
+      -  1.1504
       -  0.2785
       -  NIRCAM @ James Webb Space Telescope F115W filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15, BEX
-   *  -  NIRCAM_p_F115Wab
-      -  jwst_nircam_pab
-      -  1.15
-      -  0.2785
-      -  NIRCAM @ James Webb Space Telescope F115W filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F115Wb
-      -  jwst_nircam_pb
-      -  1.15
+      -  jwst_nircam
+      -  1.1504
       -  0.2785
       -  NIRCAM @ James Webb Space Telescope F115W filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F140M
+      -  jwst_nircam
+      -  1.4040
+      -  0.1849
+      -  NIRCAM @ James Webb Space Telescope F140M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F140Ma
-      -  jwst_nircam_pa
-      -  1.404
+      -  jwst_nircam
+      -  1.4040
       -  0.1849
       -  NIRCAM @ James Webb Space Telescope F140M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F140Mab
-      -  jwst_nircam_pab
-      -  1.404
-      -  0.1849
-      -  NIRCAM @ James Webb Space Telescope F140M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F140Mb
-      -  jwst_nircam_pb
-      -  1.404
+      -  jwst_nircam
+      -  1.4040
       -  0.1849
       -  NIRCAM @ James Webb Space Telescope F140M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F150Wa
-      -  jwst_nircam_pa
-      -  1.494
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F150W
+      -  jwst_nircam
+      -  1.4941
       -  0.1618
-      -  NIRCAM @ James Webb Space Telescope F150W filter, module A
+      -  NIRCAM @ James Webb Space Telescope F150W filter, mean of (A,B)
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15, BEX
-   *  -  NIRCAM_p_F150Wab
-      -  jwst_nircam_pab
-      -  1.494
-      -  0.1618
-      -  NIRCAM @ James Webb Space Telescope F150W filter, module AB
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
+   *  -  NIRCAM_p_F150W2
+      -  jwst_nircam
+      -  1.5423
+      -  0.1519
+      -  NIRCAM @ James Webb Space Telescope F150W2 filter, mean of (A,B)
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F150Wb
-      -  jwst_nircam_pb
-      -  1.494
-      -  0.1618
-      -  NIRCAM @ James Webb Space Telescope F150W filter, module B
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F150W2a
-      -  jwst_nircam_pa
-      -  1.542
+      -  jwst_nircam
+      -  1.5423
       -  0.1519
       -  NIRCAM @ James Webb Space Telescope F150W2 filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F150W2ab
-      -  jwst_nircam_pab
-      -  1.542
-      -  0.1519
-      -  NIRCAM @ James Webb Space Telescope F150W2 filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F150W2b
-      -  jwst_nircam_pb
-      -  1.542
+      -  jwst_nircam
+      -  1.5423
       -  0.1519
       -  NIRCAM @ James Webb Space Telescope F150W2 filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F150Wa
+      -  jwst_nircam
+      -  1.4941
+      -  0.1618
+      -  NIRCAM @ James Webb Space Telescope F150W filter, module A
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F150Wb
+      -  jwst_nircam
+      -  1.4941
+      -  0.1618
+      -  NIRCAM @ James Webb Space Telescope F150W filter, module B
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F162M
+      -  jwst_nircam
+      -  1.6249
+      -  0.1361
+      -  NIRCAM @ James Webb Space Telescope F162M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F162Ma
-      -  jwst_nircam_pa
-      -  1.625
+      -  jwst_nircam
+      -  1.6249
       -  0.1361
       -  NIRCAM @ James Webb Space Telescope F162M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F162Mab
-      -  jwst_nircam_pab
-      -  1.625
-      -  0.1361
-      -  NIRCAM @ James Webb Space Telescope F162M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F162Mb
-      -  jwst_nircam_pb
-      -  1.625
+      -  jwst_nircam
+      -  1.6249
       -  0.1361
       -  NIRCAM @ James Webb Space Telescope F162M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F164N
+      -  jwst_nircam
+      -  1.6450
+      -  0.1329
+      -  NIRCAM @ James Webb Space Telescope F164N filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, sonora-flame-skimmer
    *  -  NIRCAM_p_F164Na
-      -  jwst_nircam_pa
-      -  1.645
+      -  jwst_nircam
+      -  1.6450
       -  0.1329
       -  NIRCAM @ James Webb Space Telescope F164N filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F164Nab
-      -  jwst_nircam_pab
-      -  1.645
-      -  0.1329
-      -  NIRCAM @ James Webb Space Telescope F164N filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F164Nb
-      -  jwst_nircam_pb
-      -  1.645
+      -  jwst_nircam
+      -  1.6450
       -  0.1329
       -  NIRCAM @ James Webb Space Telescope F164N filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F182M
+      -  jwst_nircam
+      -  1.8393
+      -  0.1058
+      -  NIRCAM @ James Webb Space Telescope F182M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F182Ma
-      -  jwst_nircam_pa
-      -  1.839
+      -  jwst_nircam
+      -  1.8393
       -  0.1058
       -  NIRCAM @ James Webb Space Telescope F182M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F182Mab
-      -  jwst_nircam_pab
-      -  1.839
-      -  0.1058
-      -  NIRCAM @ James Webb Space Telescope F182M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F182Mb
-      -  jwst_nircam_pb
-      -  1.839
+      -  jwst_nircam
+      -  1.8393
       -  0.1058
       -  NIRCAM @ James Webb Space Telescope F182M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F187N
+      -  jwst_nircam
+      -  1.8740
+      -  0.1018
+      -  NIRCAM @ James Webb Space Telescope F187N filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, sonora-flame-skimmer
    *  -  NIRCAM_p_F187Na
-      -  jwst_nircam_pa
-      -  1.874
+      -  jwst_nircam
+      -  1.8740
       -  0.1018
       -  NIRCAM @ James Webb Space Telescope F187N filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F187Nab
-      -  jwst_nircam_pab
-      -  1.874
-      -  0.1018
-      -  NIRCAM @ James Webb Space Telescope F187N filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F187Nb
-      -  jwst_nircam_pb
-      -  1.874
+      -  jwst_nircam
+      -  1.8740
       -  0.1018
       -  NIRCAM @ James Webb Space Telescope F187N filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F200W
+      -  jwst_nircam
+      -  1.9695
+      -  0.0919
+      -  NIRCAM @ James Webb Space Telescope F200W filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F200Wa
-      -  jwst_nircam_pa
-      -  1.969
+      -  jwst_nircam
+      -  1.9695
       -  0.0919
       -  NIRCAM @ James Webb Space Telescope F200W filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15, BEX
-   *  -  NIRCAM_p_F200Wab
-      -  jwst_nircam_pab
-      -  1.969
-      -  0.0919
-      -  NIRCAM @ James Webb Space Telescope F200W filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F200Wb
-      -  jwst_nircam_pb
-      -  1.969
+      -  jwst_nircam
+      -  1.9695
       -  0.0919
       -  NIRCAM @ James Webb Space Telescope F200W filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F210M
+      -  jwst_nircam
+      -  2.0915
+      -  0.0817
+      -  NIRCAM @ James Webb Space Telescope F210M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F210Ma
-      -  jwst_nircam_pa
-      -  2.092
-      -  0.08166
+      -  jwst_nircam
+      -  2.0915
+      -  0.0817
       -  NIRCAM @ James Webb Space Telescope F210M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F210Mab
-      -  jwst_nircam_pab
-      -  2.092
-      -  0.08166
-      -  NIRCAM @ James Webb Space Telescope F210M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F210Mb
-      -  jwst_nircam_pb
-      -  2.092
-      -  0.08166
+      -  jwst_nircam
+      -  2.0915
+      -  0.0817
       -  NIRCAM @ James Webb Space Telescope F210M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F212N
+      -  jwst_nircam
+      -  2.1210
+      -  0.0796
+      -  NIRCAM @ James Webb Space Telescope F212N filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, sonora-flame-skimmer
    *  -  NIRCAM_p_F212Na
-      -  jwst_nircam_pa
-      -  2.121
-      -  0.07962
+      -  jwst_nircam
+      -  2.1210
+      -  0.0796
       -  NIRCAM @ James Webb Space Telescope F212N filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F212Nab
-      -  jwst_nircam_pab
-      -  2.121
-      -  0.07962
-      -  NIRCAM @ James Webb Space Telescope F212N filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F212Nb
-      -  jwst_nircam_pb
-      -  2.121
-      -  0.07962
+      -  jwst_nircam
+      -  2.1210
+      -  0.0796
       -  NIRCAM @ James Webb Space Telescope F212N filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F250M
+      -  jwst_nircam
+      -  2.5008
+      -  0.0601
+      -  NIRCAM @ James Webb Space Telescope F250M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F250Ma
-      -  jwst_nircam_pa
-      -  2.501
+      -  jwst_nircam
+      -  2.5008
       -  0.0601
       -  NIRCAM @ James Webb Space Telescope F250M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F250Mab
-      -  jwst_nircam_pab
-      -  2.501
-      -  0.0601
-      -  NIRCAM @ James Webb Space Telescope F250M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F250Mb
-      -  jwst_nircam_pb
-      -  2.501
+      -  jwst_nircam
+      -  2.5008
       -  0.0601
       -  NIRCAM @ James Webb Space Telescope F250M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F277W
+      -  jwst_nircam
+      -  2.7289
+      -  0.0525
+      -  NIRCAM @ James Webb Space Telescope F277W filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F277Wa
-      -  jwst_nircam_pa
-      -  2.729
-      -  0.05247
+      -  jwst_nircam
+      -  2.7289
+      -  0.0525
       -  NIRCAM @ James Webb Space Telescope F277W filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15, BEX
-   *  -  NIRCAM_p_F277Wab
-      -  jwst_nircam_pab
-      -  2.729
-      -  0.05247
-      -  NIRCAM @ James Webb Space Telescope F277W filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F277Wb
-      -  jwst_nircam_pb
-      -  2.729
-      -  0.05247
+      -  jwst_nircam
+      -  2.7289
+      -  0.0525
       -  NIRCAM @ James Webb Space Telescope F277W filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F300M
+      -  jwst_nircam
+      -  2.9818
+      -  0.0462
+      -  NIRCAM @ James Webb Space Telescope F300M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F300Ma
-      -  jwst_nircam_pa
-      -  2.982
-      -  0.04618
+      -  jwst_nircam
+      -  2.9818
+      -  0.0462
       -  NIRCAM @ James Webb Space Telescope F300M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F300Mab
-      -  jwst_nircam_pab
-      -  2.982
-      -  0.04618
-      -  NIRCAM @ James Webb Space Telescope F300M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F300Mb
-      -  jwst_nircam_pb
-      -  2.982
-      -  0.04618
+      -  jwst_nircam
+      -  2.9818
+      -  0.0462
       -  NIRCAM @ James Webb Space Telescope F300M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F322W2
+      -  jwst_nircam
+      -  3.0751
+      -  0.0443
+      -  NIRCAM @ James Webb Space Telescope F322W2 filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F322W2a
-      -  jwst_nircam_pa
-      -  3.075
-      -  0.04429
+      -  jwst_nircam
+      -  3.0751
+      -  0.0443
       -  NIRCAM @ James Webb Space Telescope F322W2 filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F322W2ab
-      -  jwst_nircam_pab
-      -  3.075
-      -  0.04429
-      -  NIRCAM @ James Webb Space Telescope F322W2 filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F322W2b
-      -  jwst_nircam_pb
-      -  3.075
-      -  0.04429
+      -  jwst_nircam
+      -  3.0751
+      -  0.0443
       -  NIRCAM @ James Webb Space Telescope F322W2 filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F323N
+      -  jwst_nircam
+      -  3.2370
+      -  0.0414
+      -  NIRCAM @ James Webb Space Telescope F323N filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, sonora-flame-skimmer
    *  -  NIRCAM_p_F323Na
-      -  jwst_nircam_pa
-      -  3.237
-      -  0.04143
+      -  jwst_nircam
+      -  3.2370
+      -  0.0414
       -  NIRCAM @ James Webb Space Telescope F323N filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F323Nab
-      -  jwst_nircam_pab
-      -  3.237
-      -  0.04143
-      -  NIRCAM @ James Webb Space Telescope F323N filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F323Nb
-      -  jwst_nircam_pb
-      -  3.237
-      -  0.04143
+      -  jwst_nircam
+      -  3.2370
+      -  0.0414
       -  NIRCAM @ James Webb Space Telescope F323N filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F335M
+      -  jwst_nircam
+      -  3.3538
+      -  0.0396
+      -  NIRCAM @ James Webb Space Telescope F335M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F335Ma
-      -  jwst_nircam_pa
-      -  3.354
-      -  0.03965
+      -  jwst_nircam
+      -  3.3538
+      -  0.0396
       -  NIRCAM @ James Webb Space Telescope F335M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F335Mab
-      -  jwst_nircam_pab
-      -  3.354
-      -  0.03965
-      -  NIRCAM @ James Webb Space Telescope F335M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F335Mb
-      -  jwst_nircam_pb
-      -  3.354
-      -  0.03965
+      -  jwst_nircam
+      -  3.3538
+      -  0.0396
       -  NIRCAM @ James Webb Space Telescope F335M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F356W
+      -  jwst_nircam
+      -  3.5290
+      -  0.0373
+      -  NIRCAM @ James Webb Space Telescope F356W filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F356Wa
-      -  jwst_nircam_pa
-      -  3.529
-      -  0.03734
+      -  jwst_nircam
+      -  3.5290
+      -  0.0373
       -  NIRCAM @ James Webb Space Telescope F356W filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15, BEX
-   *  -  NIRCAM_p_F356Wab
-      -  jwst_nircam_pab
-      -  3.529
-      -  0.03734
-      -  NIRCAM @ James Webb Space Telescope F356W filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F356Wb
-      -  jwst_nircam_pb
-      -  3.529
-      -  0.03734
+      -  jwst_nircam
+      -  3.5290
+      -  0.0373
       -  NIRCAM @ James Webb Space Telescope F356W filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F360M
+      -  jwst_nircam
+      -  3.6151
+      -  0.0363
+      -  NIRCAM @ James Webb Space Telescope F360M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F360Ma
-      -  jwst_nircam_pa
-      -  3.615
-      -  0.03634
+      -  jwst_nircam
+      -  3.6151
+      -  0.0363
       -  NIRCAM @ James Webb Space Telescope F360M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F360Mab
-      -  jwst_nircam_pab
-      -  3.615
-      -  0.03634
-      -  NIRCAM @ James Webb Space Telescope F360M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F360Mb
-      -  jwst_nircam_pb
-      -  3.615
-      -  0.03634
+      -  jwst_nircam
+      -  3.6151
+      -  0.0363
       -  NIRCAM @ James Webb Space Telescope F360M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F405N
+      -  jwst_nircam
+      -  4.0520
+      -  0.0323
+      -  NIRCAM @ James Webb Space Telescope F405N filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, sonora-flame-skimmer
    *  -  NIRCAM_p_F405Na
-      -  jwst_nircam_pa
-      -  4.052
-      -  0.03231
+      -  jwst_nircam
+      -  4.0520
+      -  0.0323
       -  NIRCAM @ James Webb Space Telescope F405N filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F405Nab
-      -  jwst_nircam_pab
-      -  4.052
-      -  0.03231
-      -  NIRCAM @ James Webb Space Telescope F405N filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F405Nb
-      -  jwst_nircam_pb
-      -  4.052
-      -  0.03231
+      -  jwst_nircam
+      -  4.0520
+      -  0.0323
       -  NIRCAM @ James Webb Space Telescope F405N filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F410M
+      -  jwst_nircam
+      -  4.0720
+      -  0.0322
+      -  NIRCAM @ James Webb Space Telescope F410M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F410Ma
-      -  jwst_nircam_pa
-      -  4.072
-      -  0.03216
+      -  jwst_nircam
+      -  4.0720
+      -  0.0322
       -  NIRCAM @ James Webb Space Telescope F410M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F410Mab
-      -  jwst_nircam_pab
-      -  4.072
-      -  0.03216
-      -  NIRCAM @ James Webb Space Telescope F410M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F410Mb
-      -  jwst_nircam_pb
-      -  4.072
-      -  0.03216
+      -  jwst_nircam
+      -  4.0720
+      -  0.0322
       -  NIRCAM @ James Webb Space Telescope F410M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F430M
+      -  jwst_nircam
+      -  4.2775
+      -  0.0307
+      -  NIRCAM @ James Webb Space Telescope F430M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F430Ma
-      -  jwst_nircam_pa
-      -  4.278
-      -  0.03075
+      -  jwst_nircam
+      -  4.2775
+      -  0.0307
       -  NIRCAM @ James Webb Space Telescope F430M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F430Mab
-      -  jwst_nircam_pab
-      -  4.278
-      -  0.03075
-      -  NIRCAM @ James Webb Space Telescope F430M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F430Mb
-      -  jwst_nircam_pb
-      -  4.278
-      -  0.03075
+      -  jwst_nircam
+      -  4.2775
+      -  0.0307
       -  NIRCAM @ James Webb Space Telescope F430M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F444W
+      -  jwst_nircam
+      -  4.3442
+      -  0.0303
+      -  NIRCAM @ James Webb Space Telescope F444W filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F444Wa
-      -  jwst_nircam_pa
-      -  4.344
-      -  0.03034
+      -  jwst_nircam
+      -  4.3442
+      -  0.0303
       -  NIRCAM @ James Webb Space Telescope F444W filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15, BEX
-   *  -  NIRCAM_p_F444Wab
-      -  jwst_nircam_pab
-      -  4.344
-      -  0.03034
-      -  NIRCAM @ James Webb Space Telescope F444W filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F444Wb
-      -  jwst_nircam_pb
-      -  4.344
-      -  0.03034
+      -  jwst_nircam
+      -  4.3442
+      -  0.0303
       -  NIRCAM @ James Webb Space Telescope F444W filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F460M
+      -  jwst_nircam
+      -  4.6268
+      -  0.0288
+      -  NIRCAM @ James Webb Space Telescope F460M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F460Ma
-      -  jwst_nircam_pa
-      -  4.627
-      -  0.02883
+      -  jwst_nircam
+      -  4.6268
+      -  0.0288
       -  NIRCAM @ James Webb Space Telescope F460M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F460Mab
-      -  jwst_nircam_pab
-      -  4.627
-      -  0.02883
-      -  NIRCAM @ James Webb Space Telescope F460M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F460Mb
-      -  jwst_nircam_pb
-      -  4.627
-      -  0.02883
+      -  jwst_nircam
+      -  4.6268
+      -  0.0288
       -  NIRCAM @ James Webb Space Telescope F460M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F466N
+      -  jwst_nircam
+      -  4.6540
+      -  0.0287
+      -  NIRCAM @ James Webb Space Telescope F466N filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, sonora-flame-skimmer
    *  -  NIRCAM_p_F466Na
-      -  jwst_nircam_pa
-      -  4.654
+      -  jwst_nircam
+      -  4.6540
       -  0.0287
       -  NIRCAM @ James Webb Space Telescope F466N filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F466Nab
-      -  jwst_nircam_pab
-      -  4.654
-      -  0.0287
-      -  NIRCAM @ James Webb Space Telescope F466N filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F466Nb
-      -  jwst_nircam_pb
-      -  4.654
+      -  jwst_nircam
+      -  4.6540
       -  0.0287
       -  NIRCAM @ James Webb Space Telescope F466N filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F470N
+      -  jwst_nircam
+      -  4.7080
+      -  0.0285
+      -  NIRCAM @ James Webb Space Telescope F470N filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, sonora-flame-skimmer
    *  -  NIRCAM_p_F470Na
-      -  jwst_nircam_pa
-      -  4.708
-      -  0.02846
+      -  jwst_nircam
+      -  4.7080
+      -  0.0285
       -  NIRCAM @ James Webb Space Telescope F470N filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F470Nab
-      -  jwst_nircam_pab
-      -  4.708
-      -  0.02846
-      -  NIRCAM @ James Webb Space Telescope F470N filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F470Nb
-      -  jwst_nircam_pb
-      -  4.708
-      -  0.02846
+      -  jwst_nircam
+      -  4.7080
+      -  0.0285
       -  NIRCAM @ James Webb Space Telescope F470N filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
+   *  -  NIRCAM_p_F480M
+      -  jwst_nircam
+      -  4.8123
+      -  0.0280
+      -  NIRCAM @ James Webb Space Telescope F480M filter, mean of (A,B)
+      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
+      -  atmo2020, atmo2023, bex-atmo2023, bhac15, parsec, parsec2, sonora-flame-skimmer
    *  -  NIRCAM_p_F480Ma
-      -  jwst_nircam_pa
-      -  4.812
-      -  0.02801
+      -  jwst_nircam
+      -  4.8123
+      -  0.0280
       -  NIRCAM @ James Webb Space Telescope F480M filter, module A
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
-   *  -  NIRCAM_p_F480Mab
-      -  jwst_nircam_pab
-      -  4.812
-      -  0.02801
-      -  NIRCAM @ James Webb Space Telescope F480M filter, module AB
-      -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRCAM_p_F480Mb
-      -  jwst_nircam_pb
-      -  4.812
-      -  0.02801
+      -  jwst_nircam
+      -  4.8123
+      -  0.0280
       -  NIRCAM @ James Webb Space Telescope F480M filter, module B
       -  Horner & Rieke, Proc. SPIE 5487, 628 (2004)
-      -  ATMO2020, BHAC15
+      -  atmo2020, atmo2023, bhac15
    *  -  NIRISS_c_F277W
-      -  jwst_niriss_c
-      -  2.729
-      -  0.05247
+      -  jwst_niriss
+      -  2.7289
+      -  0.0525
       -  NIRISS @ James Webb Space Telescope F277W coronagraphic filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023
    *  -  NIRISS_c_F380M
-      -  jwst_niriss_c
-      -  3.828
-      -  0.03418
+      -  jwst_niriss
+      -  3.8284
+      -  0.0342
       -  NIRISS @ James Webb Space Telescope F380M coronagraphic filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023
    *  -  NIRISS_c_F430M
-      -  jwst_niriss_c
-      -  4.278
-      -  0.03075
+      -  jwst_niriss
+      -  4.2775
+      -  0.0307
       -  NIRISS @ James Webb Space Telescope F430M coronagraphic filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023
    *  -  NIRISS_c_F480M
-      -  jwst_niriss_c
-      -  4.812
-      -  0.02801
+      -  jwst_niriss
+      -  4.8123
+      -  0.0280
       -  NIRISS @ James Webb Space Telescope F480M coronagraphic filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023
    *  -  NIRISS_p_F090W
-      -  jwst_niriss_p
+      -  jwst_niriss
       -  0.9004
       -  0.4523
       -  NIRISS @ James Webb Space Telescope F090W filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F115W
-      -  jwst_niriss_p
-      -  1.15
+      -  jwst_niriss
+      -  1.1504
       -  0.2785
       -  NIRISS @ James Webb Space Telescope F115W filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F140M
-      -  jwst_niriss_p
-      -  1.404
+      -  jwst_niriss
+      -  1.4040
       -  0.1849
       -  NIRISS @ James Webb Space Telescope F140M filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F150W
-      -  jwst_niriss_p
-      -  1.494
+      -  jwst_niriss
+      -  1.4941
       -  0.1618
       -  NIRISS @ James Webb Space Telescope F150W filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F158M
-      -  jwst_niriss_p
-      -  1.587
+      -  jwst_niriss
+      -  1.5866
       -  0.1431
       -  NIRISS @ James Webb Space Telescope F158M filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F200W
-      -  jwst_niriss_p
-      -  1.969
+      -  jwst_niriss
+      -  1.9695
       -  0.0919
       -  NIRISS @ James Webb Space Telescope F200W filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F277W
-      -  jwst_niriss_p
-      -  2.729
-      -  0.05247
+      -  jwst_niriss
+      -  2.7289
+      -  0.0525
       -  NIRISS @ James Webb Space Telescope F277W filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F356W
-      -  jwst_niriss_p
-      -  3.529
-      -  0.03734
+      -  jwst_niriss
+      -  3.5290
+      -  0.0373
       -  NIRISS @ James Webb Space Telescope F356W filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F380M
-      -  jwst_niriss_p
-      -  3.828
-      -  0.03418
+      -  jwst_niriss
+      -  3.8284
+      -  0.0342
       -  NIRISS @ James Webb Space Telescope F380M filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F430M
-      -  jwst_niriss_p
-      -  4.278
-      -  0.03075
+      -  jwst_niriss
+      -  4.2775
+      -  0.0307
       -  NIRISS @ James Webb Space Telescope F430M filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F444W
-      -  jwst_niriss_p
-      -  4.344
-      -  0.03034
+      -  jwst_niriss
+      -  4.3442
+      -  0.0303
       -  NIRISS @ James Webb Space Telescope F444W filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
    *  -  NIRISS_p_F480M
-      -  jwst_niriss_p
-      -  4.812
-      -  0.02801
+      -  jwst_niriss
+      -  4.8123
+      -  0.0280
       -  NIRISS @ James Webb Space Telescope F480M filter
       -  Doyon et al., SPIE 844, 84422R (2012) 
-      -  ATMO2020
+      -  atmo2020, atmo2023, bex-atmo2023
+   *  -  NIRSPEC_CLEAR
+      -  jwst_nirspec
+      -  3.0090
+      -  0.0456
+      -  NIRISS @ James Webb Space Telescope CLEAR filter
+      -  Jakobsen et al., A&A 661, A80 (2022)
+      -  parsec, parsec2
+   *  -  NIRSPEC_F070LP
+      -  jwst_nirspec
+      -  3.3466
+      -  0.0398
+      -  NIRISS @ James Webb Space Telescope F070LP filter
+      -  Jakobsen et al., A&A 661, A80 (2022)
+      -  parsec, parsec2
+   *  -  NIRSPEC_F140X
+      -  jwst_nirspec
+      -  1.4364
+      -  0.1759
+      -  NIRISS @ James Webb Space Telescope F140X filter
+      -  Jakobsen et al., A&A 661, A80 (2022)
+      -  parsec, parsec2
+   *  -  PS1_open
+      -  panstarrs
+      -  0.7461
+      -  0.6264
+      -  Panstarrs DR1 open filter
+      -  Magnier et al., ApJS, 251, 6 (2020)
+      -  atmo2020, atmo2023
    *  -  R
       -  bessell
       -  0.6535
       -  0.7759
       -  Johnson-Cousins R-band filter
       -  Bessell, PASP 102, 1181 (1990)
-      -  Geneva, MIST, PARSEC, BT-Settl, SPOTS, STAREVOL, PM13, BHAC15, BEX
-   *  -  r
-      -  panstarrs
-      -  0.6211
-      -  0.843
-      -  Panstarrs DR1 r-band filter
-      -  Magnier et al., ApJS, 251, 6 (2020)
-      -  BHAC15, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  bex, bhac15, bt-settl, dartmouth, geneva, mist, parsec, parsec2, pm13, spots, starevol
+   *  -  Roman_CGI_1A
+      -  roman_cgi
+      -  0.5548
+      -  0.9868
+      -  Roman CGI 1A filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_1B
+      -  roman_cgi
+      -  0.5745
+      -  0.9399
+      -  Roman CGI 1B filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_1C
+      -  roman_cgi
+      -  0.5947
+      -  0.8943
+      -  Roman CGI 1C filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_1F
+      -  roman_cgi
+      -  0.5738
+      -  0.9415
+      -  Roman CGI 1F filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_2A
+      -  roman_cgi
+      -  0.6142
+      -  0.8528
+      -  Roman CGI 2A filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_2B
+      -  roman_cgi
+      -  0.6394
+      -  0.8025
+      -  Roman CGI 2B filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_2C
+      -  roman_cgi
+      -  0.6560
+      -  0.7713
+      -  Roman CGI 2C filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_2F
+      -  roman_cgi
+      -  0.6594
+      -  0.7651
+      -  Roman CGI 2F filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_3A
+      -  roman_cgi
+      -  0.6806
+      -  0.7279
+      -  Roman CGI 3A filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_3B
+      -  roman_cgi
+      -  0.7023
+      -  0.6921
+      -  Roman CGI 3B filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_3C
+      -  roman_cgi
+      -  0.7259
+      -  0.6557
+      -  Roman CGI 3C filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_3D
+      -  roman_cgi
+      -  0.7533
+      -  0.6164
+      -  Roman CGI 3D filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_3E
+      -  roman_cgi
+      -  0.7771
+      -  0.5847
+      -  Roman CGI 3E filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_3F
+      -  roman_cgi
+      -  0.7293
+      -  0.6506
+      -  Roman CGI 3F filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_3G
+      -  roman_cgi
+      -  0.7525
+      -  0.6175
+      -  Roman CGI 3G filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_4A
+      -  roman_cgi
+      -  0.7917
+      -  0.5664
+      -  Roman CGI 4A filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_4B
+      -  roman_cgi
+      -  0.8239
+      -  0.5285
+      -  Roman CGI 4B filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_4C
+      -  roman_cgi
+      -  0.8565
+      -  0.4934
+      -  Roman CGI 4C filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_CGI_4F
+      -  roman_cgi
+      -  0.8255
+      -  0.5267
+      -  Roman CGI 4F filter
+      -  Riggs et al., Proceedings of the SPIE, Volume 11823 (2021)
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F062
+      -  roman_wfi
+      -  0.6200
+      -  0.8409
+      -  Roman WFI F062 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F087
+      -  roman_wfi
+      -  0.8690
+      -  0.4808
+      -  Roman WFI F087 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F106
+      -  roman_wfi
+      -  1.0600
+      -  0.3299
+      -  Roman WFI F106 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F129
+      -  roman_wfi
+      -  1.2930
+      -  0.2187
+      -  Roman WFI F129 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F146
+      -  roman_wfi
+      -  1.4640
+      -  0.1691
+      -  Roman WFI F146 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F158
+      -  roman_wfi
+      -  1.5770
+      -  0.1450
+      -  Roman WFI F158 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F184
+      -  roman_wfi
+      -  1.8420
+      -  0.1051
+      -  Roman WFI F184 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
+   *  -  Roman_WFI_F213
+      -  roman_wfi
+      -  2.1250
+      -  0.0793
+      -  Roman WFI F213 filter
+      -  https://roman.gsfc.nasa.gov/science/WFI_technical.html
+      -  sonora-flame-skimmer
    *  -  SDSS_g
       -  sdss
       -  0.4751
-      -  1.203
+      -  1.2030
       -  Sloan Digital Sky Survey g-band filter
       -  Fukugita et al., AJ, 111, 1748 (1996)
-      -  PARSEC, MIST, Ames-Cond, Ames-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, bt-settl, mist, nextgen, parsec, parsec2, sonora-flame-skimmer
    *  -  SDSS_i
       -  sdss
       -  0.7519
       -  0.6183
       -  Sloan Digital Sky Survey i-band filter
       -  Fukugita et al., AJ, 111, 1748 (1996)
-      -  PARSEC, MIST, Ames-Cond, Ames-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, bt-settl, mist, nextgen, parsec, parsec2, sonora-flame-skimmer
    *  -  SDSS_r
       -  sdss
       -  0.6204
-      -  0.84
+      -  0.8400
       -  Sloan Digital Sky Survey r-band filter
       -  Fukugita et al., AJ, 111, 1748 (1996)
-      -  PARSEC, MIST, Ames-Cond, Ames-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, bt-settl, mist, nextgen, parsec, parsec2, sonora-flame-skimmer
    *  -  SDSS_u
       -  sdss
       -  0.3572
-      -  1.584
+      -  1.5836
       -  Sloan Digital Sky Survey u-band filter
       -  Fukugita et al., AJ, 111, 1748 (1996)
-      -  PARSEC, MIST, Ames-Cond, Ames-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, bt-settl, mist, nextgen, parsec, parsec2
    *  -  SDSS_z
       -  sdss
       -  0.8992
-      -  0.452
+      -  0.4520
       -  Sloan Digital Sky Survey z-band filter
       -  Fukugita et al., AJ, 111, 1748 (1996)
-      -  PARSEC, MIST, Ames-Cond, Ames-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, bt-settl, mist, nextgen, parsec, parsec2, sonora-flame-skimmer
    *  -  SM_g
       -  skymapper
       -  0.5075
-      -  1.11
+      -  1.1100
       -  SkyMapper g-band filter
       -  Keller et al., PASA, 24, 1 (2007)
-      -  PARSEC
+      -  parsec, parsec2
    *  -  SM_i
       -  skymapper
       -  0.7768
       -  0.5851
       -  SkyMapper i-band filter
       -  Keller et al., PASA, 24, 1 (2007)
-      -  PARSEC
+      -  parsec, parsec2
    *  -  SM_r
       -  skymapper
       -  0.6138
       -  0.8535
       -  SkyMapper r-band filter
       -  Keller et al., PASA, 24, 1 (2007)
-      -  PARSEC
+      -  parsec, parsec2
    *  -  SM_u
       -  skymapper
       -  0.3493
-      -  1.611
+      -  1.6112
       -  SkyMapper u-band filter
       -  Keller et al., PASA, 24, 1 (2007)
-      -  PARSEC
+      -  parsec, parsec2
    *  -  SM_v
       -  skymapper
       -  0.3836
-      -  1.494
+      -  1.4940
       -  SkyMapper v-band filter
       -  Keller et al., PASA, 24, 1 (2007)
-      -  PARSEC
+      -  parsec, parsec2
    *  -  SM_z
       -  skymapper
       -  0.9146
       -  0.4382
       -  SkyMapper z-band filter
       -  Keller et al., PASA, 24, 1 (2007)
-      -  PARSEC
+      -  parsec, parsec2
    *  -  SPH_H
       -  sphere
-      -  1.625
+      -  1.6250
       -  0.1362
       -  SPHERE IRDIS @ VLT H-band filter
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_H2
       -  sphere
-      -  1.593
-      -  0.142
+      -  1.5930
+      -  0.1420
       -  SPHERE IRDIS @ VLT H2 filter (dual band: H2-H3)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_H3
       -  sphere
-      -  1.667
+      -  1.6670
       -  0.1292
       -  SPHERE IRDIS @ VLT H3 filter (dual band: H2-H3)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_H4
       -  sphere
-      -  1.733
+      -  1.7330
       -  0.1193
       -  SPHERE IRDIS @ VLT H4 filter (dual band: H3-H4)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen
    *  -  SPH_J
       -  sphere
-      -  1.245
+      -  1.2450
       -  0.2365
       -  SPHERE IRDIS @ VLT J-band filter
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_J2
       -  sphere
-      -  1.19
+      -  1.1900
       -  0.2597
       -  SPHERE IRDIS @ VLT J2 filter (dual band: J2-J3)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_J3
       -  sphere
-      -  1.273
+      -  1.2730
       -  0.2258
       -  SPHERE IRDIS @ VLT J3 filter (dual band: J2-J3)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_K
       -  sphere
-      -  2.182
-      -  0.07569
+      -  2.1820
+      -  0.0757
       -  SPHERE IRDIS @ VLT Ks-band filter
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_K1
       -  sphere
-      -  2.11
-      -  0.08037
+      -  2.1100
+      -  0.0804
       -  SPHERE IRDIS @ VLT K1 filter (dual band: K1-K2)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_K2
       -  sphere
-      -  2.251
-      -  0.07167
+      -  2.2510
+      -  0.0717
       -  SPHERE IRDIS @ VLT K2 filter (dual band: K1-K2)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_NDH
       -  sphere
-      -  1.593
-      -  0.142
+      -  1.5930
+      -  0.1420
       -  SPHERE IRDIS @ VLT ND_H filter (dual band: ND_H-H23)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, bhac15, bt-settl, nextgen
    *  -  SPH_Y
       -  sphere
-      -  1.043
+      -  1.0430
       -  0.3411
       -  SPHERE IRDIS @ VLT Y-band filter
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, nextgen, sonora-flame-skimmer
    *  -  SPH_Y2
       -  sphere
-      -  1.022
+      -  1.0220
       -  0.3558
       -  SPHERE IRDIS @ VLT Y2 filter (dual band: Y2-Y3)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen
    *  -  SPH_Y3
       -  sphere
-      -  1.076
+      -  1.0760
       -  0.3198
       -  SPHERE IRDIS @ VLT Y3 filter (dual band: Y2-Y3)
       -  Krol et al., Proc. SPIE 8168 (2011)
-      -  BHAC15, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen
    *  -  T_B
       -  tycho
-      -  0.428
-      -  1.349
+      -  0.4280
+      -  1.3485
       -  Tycho B-band filter
       -  HÃ¸g et al., A&A 355, L27 (2000)
-      -  MIST
+      -  mist
    *  -  T_V
       -  tycho
-      -  0.534
-      -  1.039
+      -  0.5340
+      -  1.0392
       -  Tycho V-band filter
       -  HÃ¸g et al., A&A 355, L27 (2000)
-      -  MIST
+      -  mist
    *  -  U
       -  bessell
       -  0.3656
-      -  1.555
+      -  1.5548
       -  Johnson-Cousins U-band filter
       -  Bessell, PASP 102, 1181 (1990)
-      -  Geneva, MIST, BT-Settl, STAREVOL, PM13
-   *  -  Ux
-      -  bessell
-      -  0.3656
-      -  1.555
-      -  Johnson-Cousins U_X-band filter
-      -  Bessell, PASP 102, 1181 (1990)
-      -  PARSEC
+      -  bt-settl, geneva, mist, pm13, starevol
    *  -  UKIDSS_h
       -  ukirt
-      -  1.631
+      -  1.6313
       -  0.1352
       -  UKIRT Infrared Deep Sky Survey h-band filter
       -  Lawrence et al., MNRAS 379, 1599 (2007)
-      -  BHAC15
+      -  bhac15, sonora-flame-skimmer
    *  -  UKIDSS_j
       -  ukirt
-      -  1.248
+      -  1.2483
       -  0.2352
       -  UKIRT Infrared Deep Sky Survey j-band filter
       -  Lawrence et al., MNRAS 379, 1599 (2007)
-      -  BHAC15
+      -  bhac15, sonora-flame-skimmer
    *  -  UKIDSS_k
       -  ukirt
-      -  2.201
-      -  0.07454
+      -  2.2010
+      -  0.0745
       -  UKIRT Infrared Deep Sky Survey k-band filter
       -  Lawrence et al., MNRAS 379, 1599 (2007)
-      -  BHAC15
+      -  bhac15, sonora-flame-skimmer
    *  -  UKIDSS_y
       -  ukirt
-      -  1.03
+      -  1.0305
       -  0.3498
       -  UKIRT Infrared Deep Sky Survey h-band filter
       -  Lawrence et al., MNRAS 379, 1599 (2007)
-      -  BHAC15
+      -  bhac15, sonora-flame-skimmer
    *  -  UKIDSS_z
       -  ukirt
       -  0.8817
       -  0.4684
       -  UKIRT Infrared Deep Sky Survey h-band filter
       -  Lawrence et al., MNRAS 379, 1599 (2007)
-      -  BHAC15
+      -  bhac15, sonora-flame-skimmer
+   *  -  Ux
+      -  bessell
+      -  0.3656
+      -  1.5548
+      -  Johnson-Cousins U_X-band filter
+      -  Bessell, PASP 102, 1181 (1990)
+      -  parsec, parsec2
    *  -  V
       -  bessell
       -  0.5525
-      -  1.0
+      -  1.0000
       -  Johnson-Cousins V-band filter
       -  Bessell, PASP 102, 1181 (1990)
-      -  Geneva, MIST, PARSEC, BT-Settl, SPOTS, STAREVOL, PM13, BHAC15
+      -  bhac15, bt-settl, dartmouth, geneva, mist, parsec, parsec2, pm13, spots, starevol
    *  -  W1
       -  wise
-      -  3.317
-      -  0.04018
+      -  3.3172
+      -  0.0402
       -  Wide-field Infrared Survey Explorer (WISE) W1-band filter
       -  Wright et al., AJ 140, 1868 (2010)
-      -  ATMO2020, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, Sonora Bobcat, SPOTS, PM13, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bt-settl, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback, spots
    *  -  W2
       -  wise
-      -  4.55
-      -  0.02921
+      -  4.5501
+      -  0.0292
       -  Wide-field Infrared Survey Explorer (WISE) W2-band filter
       -  Wright et al., AJ 140, 1868 (2010)
-      -  ATMO2020, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, Sonora Bobcat, PM13, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bt-settl, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback
    *  -  W3
       -  wise
-      -  11.73
-      -  0.04046
+      -  11.7281
+      -  0.0405
       -  Wide-field Infrared Survey Explorer (WISE) W1-band filter
       -  Wright et al., AJ 140, 1868 (2010)
-      -  ATMO2020, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, Sonora Bobcat, PM13, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bt-settl, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback
    *  -  W4
       -  wise
-      -  22.09
-      -  0.03432
+      -  22.0883
+      -  0.0343
       -  Wide-field Infrared Survey Explorer (WISE) W1-band filter
       -  Wright et al., AJ 140, 1868 (2010)
-      -  ATMO2020, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, Sonora Bobcat, PM13, BEX
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bex, bex-atmo2023, bt-settl, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback
+   *  -  g
+      -  panstarrs
+      -  0.4957
+      -  1.1550
+      -  Panstarrs DR1 g-band filter
+      -  Magnier et al., ApJS, 251, 6 (2020)
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen, parsec
+   *  -  i
+      -  panstarrs
+      -  0.7522
+      -  0.6280
+      -  Panstarrs DR1 i-band filter
+      -  Magnier et al., ApJS, 251, 6 (2020)
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen, parsec
+   *  -  logL
+      -  hr
+      -  0.0000
+      -  0.0000
+      -  bolometric luminosity of the object [log10[L_sun]]
+      -  -
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, b97, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, dartmouth, geneva, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback, spots, starevol, yapsi
+   *  -  logR
+      -  hr
+      -  0.0000
+      -  0.0000
+      -  log10(radius) of the object (unit: R_sun or R_jup)
+      -  -
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, b97, bex, bex-atmo2023, bex-cond, bex-dusty, bhac15, bt-settl, dartmouth, geneva, mist, nextgen, parsec, parsec2, pm13, sb12, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback, spots, starevol, yapsi
+   *  -  logT
+      -  hr
+      -  0.0000
+      -  0.0000
+      -  log10(effective temperature) of the object (unit: K)
+      -  -
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, b97, bex, bex-atmo2023, bhac15, bt-settl, dartmouth, geneva, mist, nextgen, parsec, parsec2, pm13, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback, spots, starevol, yapsi
+   *  -  logg
+      -  hr
+      -  0.0000
+      -  0.0000
+      -  surface gravity of the object [log10[gcm-2]]
+      -  -
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, b97, bex, bex-atmo2023, bhac15, bt-settl, dartmouth, geneva, mist, nextgen, parsec, parsec2, pm13, sb12, sonora-bobcat, sonora-flame-skimmer, sonora-red-diamondback, spots, starevol, yapsi
+   *  -  r
+      -  panstarrs
+      -  0.6211
+      -  0.8430
+      -  Panstarrs DR1 r-band filter
+      -  Magnier et al., ApJS, 251, 6 (2020)
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen, parsec
+   *  -  w
+      -  panstarrs
+      -  0.7980
+      -  0.5587
+      -  Panstarrs DR1 w filter
+      -  Magnier et al., ApJS, 251, 6 (2020)
+      -  atmo2020, atmo2023
    *  -  y
       -  panstarrs
       -  0.9707
-      -  0.395
+      -  0.3950
       -  Panstarrs DR1 y-band filter
       -  Magnier et al., ApJS, 251, 6 (2020)
-      -  BHAC15, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen, parsec
    *  -  z
       -  panstarrs
       -  0.8671
-      -  0.487
+      -  0.4870
       -  Panstarrs DR1 z-band filter
       -  Magnier et al., ApJS, 251, 6 (2020)
-      -  BHAC15, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen
+      -  ames-cond, ames-dusty, atmo2020, atmo2023, bhac15, bt-settl, nextgen, parsec
