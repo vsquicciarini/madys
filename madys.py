@@ -4398,6 +4398,51 @@ class SampleObject(object):
                 
         return t
 
+    @staticmethod
+    def _create_empty_gaia_dr2_table():
+
+        cols = ['dr2_id', 'dr2_epoch', 'dr2_ra', 'dr2_dec',
+                'dr2_parallax', 'dr2_parallax_error', 'dr2_parallax_over_error', 'dr2_pmra',
+                'dr2_pmra_error', 'dr2_pmdec', 'dr2_pmdec_error', 'dr2_ra_dec_corr',
+                'dr2_ra_parallax_corr', 'dr2_ra_pmra_corr', 'dr2_ra_pmdec_corr',
+                'dr2_dec_parallax_corr', 'dr2_dec_pmra_corr', 'dr2_dec_pmdec_corr',
+                'dr2_parallax_pmra_corr', 'dr2_parallax_pmdec_corr', 'dr2_pmra_pmdec_corr',
+                'dr2_phot_g_mean_mag', 'dr2_phot_g_mean_flux', 'dr2_phot_g_mean_flux_error',
+                'dr2_phot_bp_mean_flux', 'dr2_phot_bp_mean_flux_error',
+                'dr2_phot_bp_mean_mag', 'dr2_phot_rp_mean_flux',
+                'dr2_phot_rp_mean_flux_error', 'dr2_phot_rp_mean_mag', 'dr2_bp_rp',
+                'dr2_phot_bp_rp_excess_factor', 'dr2_ruwe', 'dr2_astrometric_params_solved']
+
+        dtypes = ['U20', np.float32, np.float64, np.float64,
+                  np.float64, np.float64, np.float64, np.float64,
+                  np.float64, np.float64, np.float64, np.float64,
+                  np.float64, np.float64, np.float64,
+                  np.float64, np.float64, np.float64,
+                  np.float64, np.float64, np.float64,
+                  np.float64, np.float64, np.float64,
+                  np.float64, np.float64,
+                  np.float64, np.float64,
+                  np.float64, np.float64, np.float64,
+                  np.float64, np.float64, np.float64]
+
+        units = ['', '', 'deg', 'deg',
+                'mas', 'mas', '', 'mas / yr',
+                'mas / yr', 'mas / yr', 'mas / yr', '',
+                '', '', '',
+                '', '', '',
+                '', '', '',
+                'mag', '', '',
+                '', '',
+                'mag', '',
+                '', 'mag', 'mag',
+                '', '', '']
+
+        dic = {}
+        for col in cols:
+            dic[col] = ['0']
+        t = Table(dic, masked=True, dtype=dtypes, units=units)
+        return t
+    
     def _get_phot(self):
         start = time.time()
         
@@ -4586,7 +4631,10 @@ class SampleObject(object):
             v_dr2 = Vizier(columns=list(dr2_dict.keys()))
             v_dr2.VIZIER_SERVER = self.__vizier_server
             all_tables_dr2 = []
-            empty_table_dr2 = v_dr2.query_object('beta Pic', catalog='I/345/gaia2', radius=10*u.arcsec)[0]
+            try:
+                empty_table_dr2 = v_dr2.query_object('beta Pic', catalog='I/345/gaia2', radius=10*u.arcsec)[0]
+            except IndexError:
+                empty_table_dr2 = SampleObject._create_empty_gaia_dr2_table()
             empty_table_dr2 = Table(empty_table_dr2, masked=True)
             empty_table_dr2.mask = True
             for star_name in self.DR2ID['ID']:
@@ -4595,7 +4643,10 @@ class SampleObject(object):
                     dr2_table = empty_table_dr2
                 else:
                     dr2_table = dr2_table[0]
-                    w, = np.where(dr2_table['DR2Name'] == star_name)
+                    if 'DR2Name' in dr2_table.columns:
+                        w, = np.where(dr2_table['DR2Name'] == star_name)
+                    else:
+                        w, = np.where(dr2_table['dr2_id'] == star_name)
                     if len(w) == 0:
                         dr2_table = empty_table_dr2
                     else:
@@ -4605,7 +4656,8 @@ class SampleObject(object):
             dr2_table = vstack(all_tables_dr2)
             dr2_colnames = np.array(list(dr2_dict.keys()))
             dr2_colnames = np.char.replace(dr2_colnames, 'E(BR/RP)', 'E_BR_RP_')
-            dr2_table.rename_columns(list(dr2_colnames), list(dr2_dict.values()))
+            if 'DR2Name' in dr2_table.columns:
+                dr2_table.rename_columns(list(dr2_colnames), list(dr2_dict.values()))
             all_tables.append(dr2_table)
 
             v_hip = Vizier(columns=list(hip_dict.keys()))
