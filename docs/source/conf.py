@@ -7,7 +7,7 @@ copyright = '2022, Vito Squicciarini'
 author = 'Vito Squicciarini'
 
 release = '2.0'
-version = '2.0.1'
+version = '2.2.0'
 
 # -- General configuration
 
