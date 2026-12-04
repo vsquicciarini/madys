@@ -159,5 +159,23 @@ And later recovered through:
 
    your_instance = SampleObject.import_from_file(output_file, verbose=0)
 
+Changing query servers
+----------------
 
+Throughout 2026, multiple issues affected the operability of Gaia servers and CDS services (Simbad, VizieR). For these reasons, starting from v2.2.0 MADYS implements ways to circumvent connection problems.
 
+In addition to the standard ASQL querying system relying on Gaia servers, an alternative method exists that employs VizieR. You can switch from the standard method (``'TAP'``) to the new resolver (``'vizier'``) via the keyword ``resolver``:
+
+.. code-block:: python
+
+   your_instance = SampleObject(star_list, ext_map='leike', resolver='vizier')
+
+By default, Simbad and VizieR queries are operated by CDS servers in Strasbourg. If, as in November 2025, they are not operative, it is possibile to specify a different mirror using the keywords ``simbad_url`` and ``vizier_server``:
+
+.. code-block:: python
+
+   your_instance = SampleObject(star_list, ext_map='leike', simbad_url='https://simbad.harvard.edu/simbad/sim-script', resolver='vizier', vizier_server="vizier.cfa.harvard.edu")
+
+.. note::
+
+   Vizier queries are significantly slower than TAP for multi-object lists and are not complete at dim magnitudes. The Gaia DR2 catalog does not appear to be reachable by mirror servers.
