@@ -4,7 +4,7 @@ Contrast curves & DPMs
 Creation of a DetectionMap instance
 ----------------
 
-In addition to the characterization of stars and substellar objects, MADYS provides another particularly useful feature for the high-contrast imaging (HCI) community: namely, the capability to convert detection limit curves of a HCI observation into mass limit curves and completeness maps.
+In addition to the characterization of stars and substellar objects, MADYS provides another particularly useful feature for the high-contrast imaging (HCI) community: namely, the capability to convert detection limit curves (or, equivalently, apparent magnitude limits) of a HCI observation into mass limit curves and completeness maps.
 
 The computation is mediated by the ``DetectionMap`` class. Let us analyze the syntax needed to initialize an instance:
 
