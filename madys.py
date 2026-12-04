@@ -14,7 +14,12 @@ Given a list of stars, it:
 of individual stars.
 In the current release, MADYS allows a selection of one among 21 theoretical models,
 many of which with several customizable parameters (metallicity, rotational velocity,
-etc). Have a look to the GitHub repository and to the Readthedocs page for additional details.
+etc).
+
+The program can also handle detection limits from direct imaging observations, producing
+corresponding mass limits and completeness maps.
+
+Have a look to the GitHub repository and to the Readthedocs page for additional details.
 
 Classes:
 - SampleObject
@@ -36,6 +41,7 @@ import numpy as np
 import pandas as pd
 from scipy.interpolate import interp1d, RectBivariateSpline, RBFInterpolator, RegularGridInterpolator
 from scipy.ndimage import label, center_of_mass
+from scipy.special import ndtr, ndtri
 import time
 from astropy import units as u
 from astropy.constants import M_jup,M_sun,R_jup,R_sun
@@ -44,6 +50,7 @@ from astropy.io import ascii, fits
 from astropy.io.votable.exceptions import E19
 from astropy.table import Table, Column, vstack, hstack, MaskedColumn
 from astroquery.simbad import Simbad
+from astroquery.vizier import Vizier
 import h5py
 import matplotlib.pyplot as plt
 import matplotlib.cm as cm
@@ -69,7 +76,7 @@ except ModuleNotFoundError:
 gaia = GaiaArchive()
 
 dt = h5py.special_dtype(vlen=str)
-MADYS_VERSION = 'v2.1.2'
+MADYS_VERSION = 'v2.2.0'
 
 
 stored_data = {'models': {'data': {}, 'parameters':{}}}
@@ -205,11 +212,11 @@ def info_filters(x=None):
         temp_filters = copy.deepcopy(stored_data['filters'])
         del temp_filters['logT'], temp_filters['logR'], temp_filters['logL'], temp_filters['logg']
 
-        print('Available filters for MADYS: ')
+        print('Filters available in MADYS: ')
         print('')
         print(', '.join(temp_filters)+'.')
         print('')
-        print('Available physical parameters for MADYS: ')
+        print('Physical parameters available in MADYS: ')
         print(', '.join(['logg','logL','logR','logT'])+'.')
     else:
         try:
@@ -516,7 +523,6 @@ class ModelHandler(object):
                     if d == 8: break
                 age_range = age_list[i]
                 print(f'# Age range (Myr): [{age_range[0]:.{d}f}, {age_range[1]:.{d}f}]')
-#                print('# Age range (Myr): '+str(list(np.around(age_list[i],1))))
                 print('# Available photometric systems: ')
                 print('# '+', '.join(surveys))
                 if show_filters:
@@ -583,7 +589,6 @@ class ModelHandler(object):
                         if d == 8: break
                     age_range = age_list[in1]
                     print(f'# Age range (Myr): [{age_range[0]:.{d}f}, {age_range[1]:.{d}f}]')
-#                    print('# Age range (Myr): '+str(list(np.around(age_list[in1],1))))
                     print('# Available photometric systems: ')
                     print('# '+', '.join(surveys))
                     if show_filters:
@@ -603,7 +608,7 @@ class ModelHandler(object):
                 if verbose:
                     is1 = is1[0]
                     w, = np.where(np.array(model_versions) == model_versions[is1])
-                    print(version_header_list[is1][:-1])
+                    print(version_header_list[is1].strip())
                     print(header_list[is1][1:-1])
                     surveys = list(np.unique([stored_data['filters'][k]['survey'] for k in filter_list[is1]]))
                     d=1
@@ -618,7 +623,6 @@ class ModelHandler(object):
                         if d == 8: break
                     age_range = age_list[is1]
                     print(f'# Age range (Myr): [{age_range[0]:.{d}f}, {age_range[1]:.{d}f}]')
-#                    print('# Age range (Myr): '+str(list(np.around(age_list[is1],1))))
                     print('# Available photometric systems: ')
                     print('# '+', '.join(surveys))
                     if show_filters:
@@ -652,7 +656,6 @@ class ModelHandler(object):
                             if d == 8: break
                         age_range = age_list[w[is01[i]]]
                         print(f'# Age range (Myr): [{age_range[0]:.{d}f}, {age_range[1]:.{d}f}]')
-#                        print('# Age range (Myr): '+str(list(np.around(age_list[w[is01[i]]],1))))
                         print('# Available photometric systems: ')
                         print('# '+', '.join(surveys))
                         if show_filters:
@@ -855,7 +858,7 @@ class ModelHandler(object):
         return model_version,model_params
 
     @staticmethod
-    def setup(check_updates=False):
+    def _setup(check_updates=False):
         if check_updates:
             model_db, model_families, filters_db = _check_updates()
         else:
@@ -1172,6 +1175,35 @@ class ModelHandler(object):
         with open(PIK,'rb') as f:
             filter_dict = pickle.load(f)
         stored_data['filters'] = filter_dict
+        
+    @staticmethod
+    def _get_model_filters(key):
+
+        attrs_list = []
+        mass_list, age_list, filter_list = [], [], []
+        found = False
+        for root, dirs, files in os.walk(madys_path):
+            for name in files:
+                if root.endswith('extinction'): 
+                    continue
+                if (name.endswith('h5')) & (key in name):
+                    model_grid = ModelHandler(name[:-3])
+                    model_info = model_grid.get_contents(get_isochrone_ranges=True, get_headers=True, get_attributes=True)
+                    filter_list = model_info['filters']
+                    found = True
+                if found:
+                    break
+            if found:
+                break
+
+        if found == False:
+            mess='The inserted model does not exist. Check the spelling and try again. Available models: '+', '.join(unique_names)+'.'
+            raise ValueError(mess)
+
+        filters_to_print = np.sort(np.setdiff1d(filter_list, ['logT', 'logL', 'logg', 'logR']))
+
+        return filters_to_print
+        
 
 class IsochroneGrid(object):
 
@@ -1206,6 +1238,8 @@ class IsochroneGrid(object):
     - extrapolate: bool, optional. Set it to True to allow extrapolation. Default: False.
     - lower_mass_limit: float or NoneType, optional. Minimum mass up to which extrapolation is to be performed. Default: 5e-5.
     - lower_age_limit: float or NoneType, optional. Minimum age up to which extrapolation is to be performed. Default: None (=no limit).
+    - no_filter_error: bool, optional. If True, an error is raised if a required filter is not available for the given model; 
+      if False, only a warning is shown, and the corresponding data column is nan-filled. Default: True.
 
     Attributes:
     - ages: numpy array. The n_a ages of the grid [Myr].
@@ -1248,27 +1282,29 @@ class IsochroneGrid(object):
 
     def __init__(self, model_version, filters, **kwargs):
 
-        logger=kwargs['logger'] if 'logger' in kwargs else None
+        logger = kwargs.get('logger', None)
         self.model_version = str.lower(model_version)
-        self.mass_range = kwargs['mass_range'] if 'mass_range' in kwargs else [0.01,1.4]
-        self.age_range = kwargs['age_range'] if 'age_range' in kwargs else [1,1000]
-        self.n_steps = kwargs['n_steps'] if 'n_steps' in kwargs else [1000,500]
-        self.__fill_value = kwargs['fill_value'] if 'fill_value' in kwargs else np.nan
-        search_model = kwargs['search_model'] if 'search_model' in kwargs else True
-        extrapolate = kwargs['extrapolate'] if 'extrapolate' in kwargs else False
-        lower_mass_limit = kwargs['lower_mass_limit'] if 'lower_mass_limit' in kwargs else 5e-5
-        lower_age_limit = kwargs['lower_age_limit'] if 'lower_age_limit' in kwargs else None
+        self.mass_range = kwargs.get('mass_range', [0.01, 1.4])
+        self.age_range = kwargs.get('age_range', [1, 1000])
+        self.n_steps = kwargs.get('n_steps', [1000, 500])
+        self.__fill_value = kwargs.get('fill_value', np.nan)
+        search_model = kwargs.get('search_model', True)
+        extrapolate = kwargs.get('extrapolate', False)
+        lower_mass_limit = kwargs.get('lower_mass_limit', 5e-5)
+        lower_age_limit = kwargs.get('lower_age_limit', None)
+        no_filter_error = kwargs.get('no_filter_error', True)
         
-
         model_params = {'feh':0.00, 'afe': 0.00, 'v_vcrit': 0.00, 'fspot': 0.00, 'B':0, 'he':0.27, 'co':0.55}
         for key in model_params.keys():
-            if key in kwargs: model_params[key]=kwargs[key]
+            if key in kwargs: 
+                model_params[key] = kwargs[key]
 
         if search_model:
             ModelHandler._find_model_grid(model_version,model_params)
 
         model_params = self._get_model_parameters(model_params)
-        for key in model_params.keys(): self.__setattr__(key,model_params[key])
+        for key in model_params.keys(): 
+            self.__setattr__(key, model_params[key])
 
         self.model_grid = ModelHandler._find_model_grid(model_version,model_params)
         try:
@@ -1310,8 +1346,6 @@ class IsochroneGrid(object):
                 case = 2
             elif isinstance(self.age_range, np.ndarray):
                 if len(self.age_range.shape) == 1:
-#                    self.age_range = np.unique(self.age_range)
-#                    anew = self.age_range
                     anew = np.array(self.age_range)
                     n2 = len(anew)
                     case = 3
@@ -1360,10 +1394,15 @@ class IsochroneGrid(object):
                         f=interp1d(m0,data0[gv,k,w],kind='linear',fill_value=self.__fill_value,bounds_error=False)
                         iso_f[:,k,j]=f(mnew)
                 else:
-                    warnings.warn('Filter '+fnew[j]+' not available for model '+self.model_grid+'. Setting the corresponding row to nan.')
-                    if logger!=None:
-                        logger.info('Filter '+fnew[j]+' not available for model '+self.model_grid+'. Setting the corresponding row to nan.')
-                    continue
+                    if no_filter_error:
+                        if logger != None:
+                            logger.info(f'ERROR: Filter {fnew[j]} not available for model {self.model_grid}. Stopping execution of the program.')
+                        raise KeyError(f'Filter {fnew[j]} not available for model {self.model_grid}.')
+                    else:
+                        warnings.warn(f'Filter {fnew[j]} not available for model {self.model_grid}. Setting the corresponding row to nan.')
+                        if logger != None:
+                            logger.info(f'Filter {fnew[j]} not available for model {self.model_grid}. Setting the corresponding row to nan.')
+                        continue
             anew=ages
         elif case > 1:
             for j in range(nf):
@@ -1386,10 +1425,15 @@ class IsochroneGrid(object):
                                          bounds_error=False)
                             iso_f[k,w_interp,j]=f(age_interp)
                 else:
-                    warnings.warn('Filter '+fnew[j]+' not available for model '+self.model_grid+'. Setting the corresponding row to nan.')
-                    if logger != None:
-                        logger.info('Filter '+fnew[j]+' not available for model '+self.model_grid+' Setting the corresponding row to nan.')
-                    continue
+                    if no_filter_error:
+                        if logger != None:
+                            logger.info(f'ERROR: Filter {fnew[j]} not available for model {self.model_grid}. Stopping execution of the program.')
+                        raise KeyError(f'Filter {fnew[j]} not available for model {self.model_grid}.')
+                    else:
+                        warnings.warn(f'Filter {fnew[j]} not available for model {self.model_grid}. Setting the corresponding row to nan.')
+                        if logger != None:
+                            logger.info(f'Filter {fnew[j]} not available for model {self.model_grid}. Setting the corresponding row to nan.')
+                        continue
         else:
             for j in range(nf):
                 w, = np.where(v0 == fnew[j])
@@ -1410,10 +1454,15 @@ class IsochroneGrid(object):
                                          bounds_error=False)
                             iso_f[k,w_interp,j]=f(age_interp)
                 else:
-                    warnings.warn('Filter '+fnew[j]+' not available for model '+self.model_grid+'. Setting the corresponding row to nan.')
-                    if logger != None:
-                        logger.info('Filter '+fnew[j]+' not available for model '+self.model_grid+'. Setting the corresponding row to nan.')
-                    continue
+                    if no_filter_error:
+                        if logger != None:
+                            logger.info(f'ERROR: Filter {fnew[j]} not available for model {self.model_grid}. Stopping execution of the program.')
+                        raise KeyError(f'Filter {fnew[j]} not available for model {self.model_grid}.')
+                    else:
+                        warnings.warn(f'Filter {fnew[j]} not available for model {self.model_grid}. Setting the corresponding row to nan.')
+                        if logger != None:
+                            logger.info(f'Filter {fnew[j]} not available for model {self.model_grid}. Setting the corresponding row to nan.')
+                        continue
 
         if hasattr(anew,'__len__') == False: 
             anew = np.array([anew])
@@ -1433,7 +1482,7 @@ class IsochroneGrid(object):
                                  feh=self.feh, B=self.B, afe=self.afe, v_vcrit=self.v_vcrit, co=self.co,
                                  fspot=self.fspot, he=self.he)
 
-            new_self = self.expand_isochrone(younger_self, lower_mass_limit, lower_age_limit)
+            new_self = self._expand_isochrone(younger_self, lower_mass_limit, lower_age_limit)
             self.__dict__.update(new_self.__dict__)
 
 
@@ -1562,8 +1611,10 @@ class IsochroneGrid(object):
             else: final_m = m.tolist()
         else:
             filt = np.array(['G','K'])
-            iso = IsochroneGrid(model_version, filt, n_steps=[100, 75],
-                                mass_range = [0.001, 30], **kwargs)
+            kwargs2 = copy.deepcopy(kwargs)
+            kwargs2['n_steps'] = [100, 75]
+            iso = IsochroneGrid(model_version, filt,
+                                mass_range = [0.001, 30], **kwargs2)
             iso_data = iso.data
             iso_m = iso.masses
             iso_a = iso.ages
@@ -1663,7 +1714,7 @@ class IsochroneGrid(object):
             delta_mag = delta_mag_dict[contrast_filter_used]
             w_G, = np.where(grid_filt == contrast_filter_used)
             if len(w_G) == 0:
-                raise ValueError('Filter {0} not recognized in argument "secondary_contrast". Make sure to use one of the following filters: {1}.'.format(contrast_filter_used, iso_filt))
+                raise ValueError('Filter {0} not recognized in argument "secondary_contrast". Make sure to use one of the following filters: {1}.'.format(contrast_filter_used, grid_filt))
 
             if hasattr(delta_mag, '__len__') == False:
                 delta_mag = [delta_mag]
@@ -1716,26 +1767,22 @@ class IsochroneGrid(object):
 
         return all_iso_data, all_mass_index_B, all_use_B, all_q_eff, index_of_iso
         
-    @staticmethod
-    def fix_iso_bumps(iso_data):
-
-        for i in range(len(iso_data)):
-            example_iso = iso_data[i]
-            iso_diff = np.abs(example_iso[1:] - example_iso[0:-1])
-            iso_diff_typ = np.nanmedian(iso_diff)
-            w, = np.where(iso_diff > 10*iso_diff_typ)
-            if len(w) == 0:
-                continue
-            iso_data[i][w[0]:] = np.nan
-
-        return iso_data
-        
-    def expand_isochrone(self, extended_self, min_x=None, min_y=None):
+    def _expand_isochrone(self, extended_self, min_x=None, min_y=None):
 
         if (min_x is None) & (min_y is None):
             return self
 
         other = copy.deepcopy(self)
+        if len(other.ages) == len(np.unique(other.ages)):
+            n_rep = 1
+        else:
+            w_rep, = np.where(other.ages == other.ages[0])
+            ages_temp = other.ages[:w_rep[1]]
+            n_rep = len(w_rep)
+            other.ages = ages_temp
+            other.data = other.data[:,:w_rep[1]]
+
+
 
         iso_data = np.hstack((other.data, extended_self.data))
         y = np.concatenate((other.ages, extended_self.ages))
@@ -1743,8 +1790,6 @@ class IsochroneGrid(object):
         y, iso_data = y[i1], iso_data[:, i1, :]
         x = other.masses
 
-    #    iso_data = other.data
-    #    x, y = other.masses, other.ages
 
         if min_x is not None:
             log_spacing_x = np.log10(x[1]/x[0])
@@ -1782,22 +1827,28 @@ class IsochroneGrid(object):
             x_eff = x[w[0]:w[-1]+1]
             data_eff = data[w[0]:w[-1]+1]
 
-
             # fill in the empty parts of the matrix to prepare it for 2D extrapolation
             data_inpaint = np.full_like(data_eff, np.nan)
-            for j in range(len(x_eff)):
+            delta_data_eff = np.diff(data_eff, axis=0)
+            data_inpaint[len(x_eff)-1] = data_eff[len(x_eff)-1]
+
+            # here, we impose that each nan-filled piece of the isochrone has the same slope as the previous non-nan isochrone
+            # this loop is for the high-age (-> low Teff) end
+            for j in range(len(x_eff)-2, -1, -1):
                 col = data_eff[j]
                 mask_col = ~np.isnan(col)
-                if mask_col.sum() > 2:
-                    f = interp1d(
-                        np.log10(y[mask_col]), col[mask_col],
-                        kind='linear', fill_value="extrapolate")
-                    data_inpaint[j] = f(np.log10(y))
-                elif mask_col.sum() == 2:
-                    f = interp1d(
-                        np.log10(y[mask_col]), col[mask_col],
-                        kind='linear', fill_value="extrapolate")
-                    data_inpaint[j] = f(np.log10(y))
+                previous_col = data_inpaint[j+1]
+                delta = col[mask_col][-1] - previous_col[mask_col][-1]
+                col2 = previous_col + delta
+                data_inpaint[j] = np.where(mask_col, col, col2)
+            # this loop is for the low-age (-> high Teff) end
+            for j in range(1, len(x_eff)-1):
+                col = data_inpaint[j]
+                mask_col = ~np.isnan(col)
+                previous_col = data_inpaint[j-1]
+                delta = col[mask_col][0] - previous_col[mask_col][0]
+                col2 = previous_col + delta
+                data_inpaint[j] = np.where(mask_col, col, col2)
 
             mins = np.nanmin(data_inpaint, axis=1)
             w, = np.where(np.isnan(mins) == False)
@@ -1808,7 +1859,6 @@ class IsochroneGrid(object):
             if len(w) < len(mins):
                 x_eff = x_eff[w[0]:w[-1]+1]
                 data_inpaint = data_inpaint[w[0]:w[-1]+1]
-
 
             # extrapolation
             # 1. Create the interpolator
@@ -1826,34 +1876,34 @@ class IsochroneGrid(object):
             points = np.array([logX1.ravel(), logY1.ravel()]).T  # shape (len(x1)*len(y1), 2)
             data1 = interp_func(points).reshape(len(x1), len(y1))
 
-    #            data1 = IsochroneGrid.fix_iso_bumps(data1)
-
-    #            mask = ~np.isnan(data)
-    #            data1[w_x1:][mask] = data[mask]
-
             iso_data1[:, :, k] = data1       
 
         other.data = iso_data1[w_x1:][:, w_y1:]
+
         __, i1, i2 = np.intersect1d(other.ages, y, return_indices=True)
         i_s = np.argsort(other.ages)
         i1, i2 = i1[i_s], i2[i_s]
         other.data = other.data[:, i2]
 
+        if n_rep > 1:
+            other.ages = np.tile(other.ages, n_rep)
+            other_shape = other.data.shape
+            data_new = np.empty_like(other.data, shape=[other_shape[0], len(other.ages), other_shape[2]])
+            w_rep = np.concatenate((w_rep, [len(other.ages)]))
+            for j in range(len(w_rep) - 1):
+                data_new[:, w_rep[j]:w_rep[j+1]] = other.data
+            other.data = data_new
+
         other.extrapolate = True
 
         return other
-
-        
-        
-        
-    ############################################# plotting functions #########################################
 
     @classmethod
     def plot_isochrones(cls, col, mag, model_version, ax, **kwargs):
 
         """
         A class method. Defines a IsochroneGrid object and draws the selected CMD.
-        Similar to SampleObject.CMD, but draws only the isochrones over an existing figure.
+        Similar to SampleObject.CMD, but only draws the isochrones over an existing figure.
             Input:
             - col: string, required. Quantity to be plotted along the x axis (e.g.: 'G' or 'G-K')
             - mag: string, required. Quantity to be plotted along the y axis (e.g.: 'G' or 'G-K')
@@ -2331,12 +2381,11 @@ class SampleObject(object):
     Input:
     - file (1): string or list, required. It can be either:
         - a string, giving the full path to the file containing target names;
-        - a list of IDs. Gaia IDs must begin by 'Gaia DR2 ' or 'Gaia DR3'.
+        - a list of IDs. Gaia IDs must begin by 'Gaia DR2' or 'Gaia DR3'.
     - file (2): astropy Table, required. Table containing target names and photometric data. See documentation for examples of valid inputs.
     - ext_map: string, required. Extinction map used. Select one among 'leike', 'stilism' and None. Not required (set to None) if ebv is provided.
     - mock_file: string, optional. Only used if file is a list or a table. Full path to a fictitious file, used to extract the working path and to name the outputs after it. If not set and verbose>=1, verbose changes to 0.
     - surveys (1): list, optional. List of surveys where to extract photometric data from. Default: ['gaia','2mass'].
-    - id_type (1): string, required. Type of IDs provided: must be one among 'DR2','DR3','HIP' or 'other'.
     - ebv: float or numpy array, optional. If set, uses the i-th element of the array as E(B-V) for the i-th star. Default: not set, computes E(B-V) through the map instead.
     - ebv_err: float or numpy array, optional. Error on ebv, it should have its same type. If not set or None, no error is assumed. Default: not set.
     - max_tmass_q (1): worst 2MASS photometric flag ('ph_qual') still considered reliable. Possible values, ordered by decreasing quality: 'A','B','C','D','E','F','U','X'. For a given choice, excludes all measurements with a lower quality flag. Default: 'A'.
@@ -2347,6 +2396,14 @@ class SampleObject(object):
         - 2: in addition to the output of 1, a log file is created;
         - 3: in addition to the output of 2, .csv files are created when executing SampleObject.get_params().
       Default: 2. However, if file is a list or a table and mock_file is not set, it is forcingly set to 0.
+    - resolver (1): server to be used to query the input star list. The possibilities are 'TAP' (=Gaia server) or 'vizier' (=VizieR at CDS). Default: 'TAP'.
+    - do_query (1): bool, optional. If False, it does not perform the query of stellar data, but it creates an empty instance.
+      It can be useful, in conjunction with get_gaia_query(), for manual queries when remote queries via python are not working.
+      Default: True.
+    - simbad_url (1): string, optional. Simbad server to use to resolve star names. Use one between:
+      'http://simbad.u_strasburg.fr/simbad/sim-script' (default) and 'https://simbad.harvard.edu/simbad/sim-script'.
+    - vizier_server (1): string, optional. Simbad server to use to resolve star names (if 'resolver'='vizier').
+      Use one between: 'vizier.cds.unistra.fr' (default) and 'vizier.cfa.harvard.edu'.
 
     Attributes:
     - file: string. Corresponding to either 'file' (1) or 'mock_file' (2).
@@ -2425,12 +2482,27 @@ class SampleObject(object):
     Alternative initializer for the class. It imports the instance from a .h5 file. Complementary to export_to_file(), which performs the opposite operation. 
 
     11) merge
-    Merges two or more SampleObject instances into a single one. 
+    Merges two or more SampleObject instances into a single one.
+
+    12) extract_parameter_from_table
+    Extracts the values for a given parameter from self.phot_table following a suitable decision tree.
+
+    13) get_gaia_query
+    Returns the Gaia ADQL query launched when a SampleObject instance (mode 1) is created.
+    
     """
 
     def __init__(self, file, **kwargs):
         
-        self.verbose = kwargs['verbose'] if 'verbose' in kwargs else 2
+        self.verbose = kwargs.get('verbose', 2)
+        
+        try:
+            os.path.dirname(file)
+        except TypeError:
+            if isinstance(file, np.ndarray):
+                file = list(file)
+            elif (isinstance(file, Table) == False) & (isinstance(file, list) == False):
+                raise TypeError(f"Unrecognized data type for the input of SampleObject(): {type(file)}. 'file' must be a path-like object, a list, or a Table.") from None
         
         if self.verbose>0:
             if (isinstance(file,Table)) | (isinstance(file,list)):
@@ -2488,13 +2560,16 @@ class SampleObject(object):
         self.__input['ext_map'] = ext_map
         self.__input['file'] = file
         self.__madys_version = MADYS_VERSION
-
+        s = Simbad()
+        s.SIMBAD_URL = kwargs.get('simbad_url', 'http://simbad.u_strasburg.fr/simbad/sim-script')
+        self.__simbad_instance = s
+        self.__vizier_server = kwargs.get('vizier_server', 'vizier.cds.unistra.fr')
 
         if isinstance(file,Table):
             self.mode=2
             self.phot_table = file
             col0 = file.colnames
-            kin = np.array(['parallax','parallax_err','ra','dec','id','ID','source_id','object_name'])
+            kin = np.array(['parallax','parallax_err','ra','dec','id','ID','source_id','object_name','dr3_id'])
             col = np.setdiff1d(np.unique(np.char.replace(col0,'_err','')),kin)
             col_err = np.array([i+'_err' for i in col])
             self.filters = np.array(col)
@@ -2507,7 +2582,9 @@ class SampleObject(object):
                 self.GaiaID.keep_columns('source_id')
             elif 'object_name' in self.GaiaID.columns: 
                 self.GaiaID.keep_columns('object_name')
-            else: raise ValueError('The columns with IDs was not found! Check that a "ID"/"id"/"source_id"/"object_name" column is present, and try again.')
+            elif 'dr3_id' in self.GaiaID.columns: 
+                self.GaiaID.keep_columns('dr3_id')
+            else: raise ValueError('The columns with IDs was not found! Check that a "ID"/"id"/"source_id"/"object_name"/"dr3_id" column is present, and try again.')
             self.ID = self.GaiaID
             n = len(col)
             nst = len(file)
@@ -2524,15 +2601,7 @@ class SampleObject(object):
                     w = [stored_data['filters'][k]['survey'] == self.surveys[i] for k in stored_data['filters'].keys()]
                     filters.extend(np.array(list(stored_data['filters'].keys()))[w])
             self.filters = np.array(filters)
-            if 'id_type' in kwargs: 
-                id_type = kwargs['id_type']
-            else: 
-                raise ValueError("'id_type' not provided! Select one among: 'DR2', 'DR3', 'HIP', 'other'.")
-            self.__id_type = id_type
-            if isinstance(id_type, str) == False: 
-                raise ValueError("'id_type' must be a string.")
-            elif id_type not in ['DR2','DR3','HIP','other']:
-                raise ValueError("Invalid value for 'id_type'. Select one among: 'DR2', 'DR3', 'HIP', 'other'.")
+            self.__id_type = SampleObject._get_id_type(file)
 
             if isinstance(file,list): 
                 self.ID=Table({'ID':file})
@@ -2547,6 +2616,11 @@ class SampleObject(object):
                 
             nst = len(self.ID)
 
+        resolver = kwargs['resolver'] if 'resolver' in kwargs else 'TAP'
+        do_query = kwargs['do_query'] if 'do_query' in kwargs else True
+        if do_query == False:
+            return
+        
         if self.verbose>1:
             logging.shutdown()
             self.log_file = os.path.join(self.path,self.__sample_name+'_log.txt')
@@ -2620,13 +2694,17 @@ class SampleObject(object):
             search_done = False
             while (search_done == False) & (n_it < n_it_max):
                 try:
-                    self._get_phot()
+                    if resolver.upper() == 'TAP':
+                        self._get_phot()
+                    elif resolver.lower() == 'vizier':
+                        self._get_phot_from_vizier()
+                    else:
+                        raise ValueError("Invalid value for the keyword 'resolver'. Possible values: 'TAP', 'vizier'.")
                     search_done = True
                 except (ConnectionError, TimeoutError) as e:
                     msg = f'There seems to be problems with the query. Attempt no {n_it+1} failed with the following message:'
                     self._print_log('error', msg)
                     self._print_log('error', e)
-#                    raise RuntimeError(msg) from None
                 
                 n_it += 1
                 
@@ -2740,7 +2818,7 @@ class SampleObject(object):
                             try:
                                 new_input[key] = list(np.array(new.__dict__[j][key])[i])
                             except IndexError:
-                                new_input[key] = list(np.array(new.ID['ID'])[i])
+                                new_input[key] = list(np.array(self.ID['ID'])[i])
                         else:
                             new_input[key] = new.__dict__[j][key]
                     new.__dict__[j] = new_input
@@ -2892,6 +2970,21 @@ class SampleObject(object):
     def __eq__(self, other):
         return np.array_equal(np.array(self.ID['ID']), np.array(other.ID['ID']))
             
+    @staticmethod
+    def _get_id_type(star_list):
+
+        is_dr3 = np.char.find(star_list, 'Gaia DR3')
+        is_dr2 = np.char.find(star_list, 'Gaia DR2')
+        is_hip = np.char.find(star_list, 'HIP')
+        if np.sum(is_dr3 == -1) == 0:
+            id_type = 'DR3'
+        elif np.sum(is_dr2 == -1) == 0:
+            id_type = 'DR2'
+        elif np.sum(is_hip == -1) == 0:
+            id_type = 'HIP'
+        else:
+            id_type = 'other'
+        return id_type
 
     @staticmethod
     def _convert_table_ndarray(data, columns=None, dtypes=None, masked=None, mask=None):
@@ -2978,12 +3071,12 @@ class SampleObject(object):
 
     @classmethod
     def import_from_file(cls, file, verbose=2):
-        
+
         """
         Alternative initializer for the SampleObject class.
-        It creates an instance from a valid .h5 file.
+        It creates an instance from a valid .h5 or .csv file.
             Input:
-            - file: string, required. Full path to the input .h5 file.
+            - file: string, required. Full path to the input .h5 or .csv file. If a .csv, it must be the output of a Gaia query compatible with what MADYS might have produced.
             - verbose: int, optional. Degree of verbosity of everything related to the output instance. It can be:
                 - 0: no file is saved, nothing is printed on the screen;
                 - 1: a .csv file with retrieved information is saved (1), few info are printed on the screen;
@@ -2994,8 +3087,8 @@ class SampleObject(object):
             - instance: a SampleObject instance.
         """
 
-        if file.endswith('.h5') == False:
-            raise TypeError('Input file must be a .h5 file.')
+        if (file.endswith('.h5') == False) & (file.endswith('.csv') == False):
+            raise TypeError('Input file must be a .h5 or a .csv file.')
 
         if isinstance(verbose, int) == False:
             raise TypeError("Keyword 'verbose' must be an integer between 0 and 3.")
@@ -3004,90 +3097,217 @@ class SampleObject(object):
 
         replacements = {'array': 'np.array', 'nan': 'np.nan'}
         dic = {}
-        with h5py.File(file, "r") as hf:
 
-            if hf.attrs['class'] != 'SampleObject':
-                raise ValueError('The provided file does not appear to be an instance of the SampleObject class.')
+        if file.endswith('.h5'):
+            with h5py.File(file, "r") as hf:
 
-            dataset_names = []
-            for dataset in hf.values():
-                dataset_names.append(str(dataset).split('"')[1])
+                if hf.attrs['class'] != 'SampleObject':
+                    raise ValueError('The provided file does not appear to be an instance of the SampleObject class.')
 
-            for name in dataset_names:
-                if name+'_columns' in hf.attrs.keys():
-                    array = hf.get(name)[:]
-                    columns = hf.attrs[name+'_columns']
-                    dtypes = hf.attrs[name+'_dtypes']
-                    masked = hf.attrs[name+'_masked']
-                    if name+'_mask' in dataset_names:
-                        mask = hf.get(name+'_mask')[:]
-                    else: mask = None
+                dataset_names = []
+                for dataset in hf.values():
+                    dataset_names.append(str(dataset).split('"')[1])
 
-                    t = SampleObject._convert_table_ndarray(array, columns, dtypes, masked, mask)
+                for name in dataset_names:
+                    if name+'_columns' in hf.attrs.keys():
+                        array = hf.get(name)[:]
+                        columns = hf.attrs[name+'_columns']
+                        dtypes = hf.attrs[name+'_dtypes']
+                        masked = hf.attrs[name+'_masked']
+                        if name+'_mask' in dataset_names:
+                            mask = hf.get(name+'_mask')[:]
+                        else: mask = None
 
-                    dic[name] = t
-                elif name.endswith('_mask'): continue
+                        t = SampleObject._convert_table_ndarray(array, columns, dtypes, masked, mask)
+
+                        dic[name] = t
+                    elif name.endswith('_mask'): continue
+                    else:
+                        dic[name] = hf.get(name)[:]
+
+                for i in hf.attrs.keys():
+                    if i.endswith('_columns'): continue
+                    elif i.endswith('_dtypes'): continue
+                    elif i.endswith('_masked'): continue
+                    elif i == 'SimbadIDs':
+                        w, = np.where(hf.attrs[i] == '-1')
+                        l, st = [], w[0]+1
+                        for j in range(w[0]):
+                            a = np.array(hf.attrs[i][st: st+int(hf.attrs[i][j])])
+                            st += int(hf.attrs[i][j])
+                            l.append(a.astype(str))
+                        dic[i] = l
+                    else:
+                        dic[i] = hf.attrs[i]
+
+            for key in dic.keys():
+                if isinstance(dic[key], np.ndarray):
+                    if isinstance(dic[key][0], bytes):
+                        dic[key] = dic[key].astype(str)
+                elif isinstance(dic[key], str):
+                    try:
+                        dic[key] = eval(dic[key])
+                    except:
+                        continue
+            if dic['mode'] == 2:
+                dic['_SampleObject__input'] = eval(dic['_SampleObject__input'].split(", 'file'")[0]+'}')
+                dic['_SampleObject__input']['file'] = dic['input_table']
+                del dic['input_table']
+
+            if 'mock_file' in dic['_SampleObject__input'].keys():
+                dic['_SampleObject__input']['mock_file'] = file
+
+            instance = SampleObject(dic['_SampleObject__input']['file'], verbose = verbose, stop_init = True, mock_file = file)
+
+            not_to_be_updated = ['_SampleObject__logger', 'file', '_SampleObject__sample_name', '_SampleObject__sample_path', 'log_file']
+            for key in dic.keys():
+                if key in not_to_be_updated:continue
+                instance.__dict__[key] = dic[key]
+
+
+            instance._print_log('info',logo)
+            instance._print_log('info',f'Program started. Running madys {MADYS_VERSION}.')
+            instance._print_log('info',f'Input type: instance recovered from an existing file: {instance.file}.')
+
+            if instance['_SampleObject__madys_version'] != MADYS_VERSION:
+                old_version = instance['_SampleObject__madys_version']
+                instance._print_log('warning',f'This file was generated with a different version of madys ({old_version}). Beware, for undesired behaviours or bugs might occur because of compatibility problems.')
+                warnings.warn(f'This file was generated with a different version of madys ({old_version}). Beware, for undesired behaviours or bugs might occur because of compatibility problems.')
+
+            instance._print_log('info',r'Filters required: {0}.'.format(', '.join(instance.filters)))
+            instance._print_log('info',f'No. of stars: {len(instance)}.')
+            if 'ebv' in dic['_SampleObject__input'].keys():
+                instance._print_log('info','Extinction type: provided by the user.')
+            elif (dic['_SampleObject__input']['ext_map'] is None) | (dic['_SampleObject__input']['ext_map'] == 'None'):
+                instance._print_log('info',"Extinction neglected, because 'ext_map' was set to None.")
+            else: instance._print_log('info',r'Extinction type: computed using {0} extinction map.'.format(dic['_SampleObject__input']['ext_map']))
+
+            return instance
+
+        else:
+            instance = SampleObject(file, verbose=verbose, stop_init=True)
+            instance.mode = 1
+            instance._SampleObject__logger = None
+            instance.__logger = None
+            instance.verbose = 0
+            instance._SampleObject__madys_version = MADYS_VERSION
+            inputs = {'file': file, 'ext_map': None}
+            instance._SampleObject__input = inputs
+
+            table = ascii.read(file)
+            instance.phot_table = table
+
+            instance.GaiaID = copy.deepcopy(table)
+            found = False
+            for col_name in ['id', 'ID', 'source_id', 'object_name', 'dr3_id']:
+                if col_name in instance.GaiaID.columns: 
+                    ids = {'ID': np.array(table[col_name])}
+                    found = True
+                if found:
+                    break
+            if found == False:
+                raise ValueError('The columns with IDs was not found! Check that a "ID"/"id"/"source_id"/"object_name"/"dr3_id" column is present, and try again.')
+            instance.GaiaID = Table(ids)
+            instance.ID = instance.GaiaID
+
+            with np.errstate(divide='ignore',invalid='ignore'):
+                dr3_gmag_corr, dr3_gflux_corr = instance._correct_gband(table.field('dr3_bp_rp'), table.field('dr3_astrometric_params_solved'), table.field('dr3_phot_g_mean_mag'), table.field('dr3_phot_g_mean_flux'))
+                dr3_bp_rp_excess_factor_corr = instance._dr3_correct_flux_excess_factor(table.field('dr3_bp_rp'), table.field('dr3_phot_bp_rp_excess_factor'))
+                dr3_g_mag_error, dr3_bp_mag_error, dr3_rp_mag_error = instance._gaia_mag_errors(table.field('dr3_phot_g_mean_flux'), table.field('dr3_phot_g_mean_flux_error'), table.field('dr3_phot_bp_mean_flux'), table.field('dr3_phot_bp_mean_flux_error'), table.field('dr3_phot_rp_mean_flux'), table.field('dr3_phot_rp_mean_flux_error'))
+                dr2_bp_rp_excess_factor_corr = instance._dr2_correct_flux_excess_factor(table.field('dr2_phot_g_mean_mag'), table.field('dr2_bp_rp'), table.field('dr2_phot_bp_rp_excess_factor'))
+                dr2_g_mag_error, dr2_bp_mag_error, dr2_rp_mag_error = instance._gaia_mag_errors(table.field('dr2_phot_g_mean_flux'), table.field('dr2_phot_g_mean_flux_error'), table.field('dr2_phot_bp_mean_flux'), table.field('dr2_phot_bp_mean_flux_error'), table.field('dr2_phot_rp_mean_flux'), table.field('dr2_phot_rp_mean_flux_error'))
+                t_ext=Table([dr3_gmag_corr, dr3_gflux_corr, dr3_bp_rp_excess_factor_corr, dr3_g_mag_error, dr3_bp_mag_error, dr3_rp_mag_error, dr2_bp_rp_excess_factor_corr, dr2_g_mag_error, dr2_bp_mag_error, dr2_rp_mag_error],
+                    names=['dr3_gmag_corr', 'dr3_gflux_corr','dr3_phot_bp_rp_excess_factor_corr', 'dr3_phot_g_mean_mag_error', 'dr3_phot_bp_mean_mag_error', 'dr3_phot_rp_mean_mag_error', 'dr2_phot_bp_rp_excess_factor_corr', 'dr2_g_mag_error', 'dr2_bp_mag_error', 'dr2_rp_mag_error'],
+                    units=["mag", "", "", "mag", "mag", "mag", "", "mag", "mag", "mag"],
+                    descriptions=['dr3 G-band mean mag corrected as per Riello et al. (2021)', 'dr3 G-band mean flux corrected as per Riello et al. (2021)', 'dr3 BP/RP excess factor corrected as per Riello et al. (2021)','dr3 Error on G-band mean mag', 'dr3 Error on BP-band mean mag', 'dr3 Error on RP-band mean mag', 'DR2 BP/RP excess factor corrected as per Squicciarini et al. (2021)', 'DR2 Error on G-band mean mag', 'DR2 Error on BP-band mean mag', 'DR2 Error on RP-band mean mag'])
+                t_ext['dr3_gflux_corr'].unit = u.electron/u.s
+                table = hstack([table, t_ext])
+                instance.phot_table = table
+
+            col_dict = {'G': 'dr3_gmag_corr', 'G2': 'dr2_phot_g_mean_mag',
+                        'Gbp': 'dr3_phot_bp_mean_mag', 'Gbp2': 'dr2_phot_bp_mean_mag',
+                        'Grp': 'dr3_phot_rp_mean_mag', 'Grp2': 'dr2_phot_rp_mean_mag',
+                        'H': 'h_m', 'J': 'j_m', 'K': 'ks_m'
+                       }
+
+            col_err_dict = {'G': 'dr3_phot_g_mean_mag_error', 'G2': 'dr2_g_mag_error',
+                            'Gbp': 'dr3_phot_bp_mean_mag_error', 'Gbp2': 'dr2_bp_mag_error',
+                            'Grp': 'dr3_phot_rp_mean_mag_error', 'Grp2': 'dr2_rp_mag_error',
+                            'H': 'h_msigcom', 'J': 'j_msigcom', 'K': 'ks_msigcom'
+                       }
+
+            col0 = table.colnames
+            f = np.array(list(col_dict.keys()))
+            instance.filters = f
+            nst = len(table)
+            n = len(instance.filters)
+
+            surveys = ['gaia']
+            if 'j_m' in instance.phot_table.columns:
+                surveys.append('2mass')
+            if 'w1mpro' in instance.phot_table.columns:
+                surveys.append('wise')
+            if 'apassdr9_id' in instance.phot_table.columns:
+                surveys.append('apass')
+            if 'sdss_id' in instance.phot_table.columns:
+                surveys.append('sdss')
+            if 'panstarrs_id' in instance.phot_table.columns:
+                surveys.append('panstarrs')
+            instance.surveys = surveys
+
+            instance.app_phot = np.full([nst,n], np.nan)
+            instance.app_phot_err = np.full([nst,n], np.nan)
+            for i in range(n):
+                if isinstance(table[col_dict[f[i]]], np.ma.core.MaskedArray):
+                    instance.app_phot[:,i] = SampleObject._astropy_column_to_numpy_array(table[col_dict[f[i]]])
+                    instance.app_phot_err[:,i] = SampleObject._astropy_column_to_numpy_array(table[col_err_dict[f[i]]])
                 else:
-                    dic[name] = hf.get(name)[:]
+                    instance.app_phot[:,i] = SampleObject._astropy_column_to_numpy_array(table[col_dict[f[i]]])
+                    instance.app_phot_err[:,i] = SampleObject._astropy_column_to_numpy_array(table[col_err_dict[f[i]]])
 
-            for i in hf.attrs.keys():
-                if i.endswith('_columns'): continue
-                elif i.endswith('_dtypes'): continue
-                elif i.endswith('_masked'): continue
-                elif i == 'SimbadIDs':
-                    w, = np.where(hf.attrs[i] == '-1')
-                    l, st = [], w[0]+1
-                    for j in range(w[0]):
-                        a = np.array(hf.attrs[i][st: st+int(hf.attrs[i][j])])
-                        st += int(hf.attrs[i][j])
-                        l.append(a.astype(str))
-                    dic[i] = l
-                else:
-                    dic[i] = hf.attrs[i]
+            instance.app_phot = np.where(instance.app_phot == np.inf, np.nan, instance.app_phot)                    
+            instance.app_phot_err = np.where(instance.app_phot_err == np.inf, np.nan, instance.app_phot_err)      
 
-        for key in dic.keys():
-            if isinstance(dic[key], np.ndarray):
-                if isinstance(dic[key][0], bytes):
-                    dic[key] = dic[key].astype(str)
-            elif isinstance(dic[key], str):
-                try:
-                    dic[key] = eval(dic[key])
-                except:
-                    continue
-        if dic['mode'] == 2:
-            dic['_SampleObject__input'] = eval(dic['_SampleObject__input'].split(", 'file'")[0]+'}')
-            dic['_SampleObject__input']['file'] = dic['input_table']
-            del dic['input_table']
+            instance.par, __ = SampleObject.extract_parameter_from_table(table, 'parallax')
+            instance.par_err, __ = SampleObject.extract_parameter_from_table(table, 'parallax_error')
 
-        if 'mock_file' in dic['_SampleObject__input'].keys():
-            dic['_SampleObject__input']['mock_file'] = file
+            instance._print_log('info',logo)
+            instance._print_log('info',f'Program started. Running madys {MADYS_VERSION}.')
+            instance._print_log('info','Input type: custom table.')
+            instance._print_log('info',r'Filters required: {0}.'.format(', '.join(instance.filters)))
+            instance._print_log('info',f'No. of stars: {nst}.')
 
-        instance = SampleObject(dic['_SampleObject__input']['file'], verbose = verbose, stop_init = True, mock_file = file)
+            if 'ebv_err' in col0:
+                instance.ebv_err = np.array(table['ebv_err'].filled(np.nan))
+                instance._print_log('info','Extinction type: provided by the user.')
+            if 'ebv_error' in col0:
+                instance.ebv_err = np.array(table['ebv_error'])
+                instance._print_log('info','Extinction type: provided by the user.')
+            else:
+                instance.ebv_err = None
 
-        not_to_be_updated = ['_SampleObject__logger', 'file', '_SampleObject__sample_name', '_SampleObject__sample_path', 'log_file']
-        for key in dic.keys():
-            if key in not_to_be_updated:continue
-            instance.__dict__[key] = dic[key]
-        
-        
-        instance._print_log('info',logo)
-        instance._print_log('info',f'Program started. Running madys {MADYS_VERSION}.')
-        instance._print_log('info',f'Input type: instance recovered from an existing file: {instance.file}.')
-        
-        if instance['_SampleObject__madys_version'] != MADYS_VERSION:
-            old_version = instance['_SampleObject__madys_version']
-            instance._print_log('warning',f'This file was generated with a different version of madys ({old_version}). Beware, for undesired behaviours or bugs might occur because of compatibility problems.')
-            warnings.warn(f'This file was generated with a different version of madys ({old_version}). Beware, for undesired behaviours or bugs might occur because of compatibility problems.')
-        
-        instance._print_log('info',r'Filters required: {0}.'.format(', '.join(instance.filters)))
-        instance._print_log('info',f'No. of stars: {len(instance)}.')
-        if 'ebv' in dic['_SampleObject__input'].keys():
-            instance._print_log('info','Extinction type: provided by the user.')
-        elif (dic['_SampleObject__input']['ext_map'] is None) | (dic['_SampleObject__input']['ext_map'] == 'None'):
-            instance._print_log('info',"Extinction neglected, because 'ext_map' was set to None.")
-        else: instance._print_log('info',r'Extinction type: computed using {0} extinction map.'.format(dic['_SampleObject__input']['ext_map']))
+            if 'ebv' in col0:
+                instance.ebv = np.array(table['ebv'].filled(np.nan))
+                instance._print_log('info','Extinction type: provided by the user.')
+            else:
+                ra = SampleObject._astropy_column_to_numpy_array(table['ra'])
+                dec = SampleObject._astropy_column_to_numpy_array(table['dec'])
+                ext_map = 'leike'
+                instance.ebv = SampleObject.interstellar_ext(ra=ra, dec=dec, par=instance.par,
+                                                         ext_map=ext_map, logger=instance.__logger)
 
-        return instance
+
+
+
+            instance.abs_phot, instance.abs_phot_err = SampleObject.app_to_abs_mag(instance.app_phot, instance.par,
+                                                                           app_mag_error=instance.app_phot_err,
+                                                                           parallax_error=instance.par_err,
+                                                                           ebv=instance.ebv,ebv_error=instance.ebv_err,
+                                                                           filters=f)
+
+            instance.good_phot, instance.quality_table = instance._check_phot()
+
+            return instance
         
     @classmethod
     def merge(cls, list_of_instances, indices=None):
@@ -3220,6 +3440,10 @@ class SampleObject(object):
                          'rv_error': ['gaia_dr3', 'gaia_dr2'],
                          }
 
+        try:
+            table = self.phot_table
+        except:
+            table = self
 
         if parameter_name not in possible_parameters.keys():
             msg = """Invalid argument provided. Only the following parameters can be retrieved from the table:
@@ -3228,16 +3452,16 @@ class SampleObject(object):
 
             raise ValueError(msg)
 
-        n = len(self.phot_table)
+        n = len(table)
         results = np.full(n, np.nan)
         catalogs = np.full(n, '', dtype=object)
 
         catalog_list = catalog_names[parameter_name]
         keyword_list = possible_parameters[parameter_name]
         for cat, key in zip(catalog_list, keyword_list):
-            if key in self.phot_table.columns:
+            if key in table.columns:
                 catalogs = np.where(np.isnan(results), cat, catalogs)
-                results = np.where(np.isnan(results), self.phot_table[key].filled(np.nan), results)           
+                results = np.where(np.isnan(results), SampleObject._astropy_column_to_numpy_array(table[key]), results)           
 
         return results, catalogs
         
@@ -3270,7 +3494,8 @@ class SampleObject(object):
                 elif 'ID' in col: ID = IDtab['ID']
                 elif 'source_id' in col: ID = IDtab['source_id']
                 elif 'object_name' in col: ID = IDtab['object_name']
-                else: raise ValueError('The columns with IDs was not found! Check that a "ID"/"id"/"source_id"/"object_name" column is present, and try again.')
+                elif 'dr3_id' in col: ID = IDtab['dr3_id']
+                else: raise ValueError('The columns with IDs was not found! Check that a "ID"/"id"/"source_id"/"object_name"/"dr3_id" column is present, and try again.')
             else: ID=IDtab[col[0]]
 
             if self.__id_type=='DR2':
@@ -3300,7 +3525,7 @@ class SampleObject(object):
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
             for i in range(ns):
-                res=Simbad.query_objectids(self.ID[i])
+                res = self.__simbad_instance.query_objectids(self.ID[i])
                 try:
                     results.append(np.array(res['ID'].astype(str)))
                 except TypeError:
@@ -3315,14 +3540,14 @@ class SampleObject(object):
             self._get_simbad_names()
 
         pattern_to_find = {'Gaia DR3': 'Gaia DR3', 'Gaia DR2': 'Gaia DR2',
-                   '2MASS':'2MASS ', 'HIP': 'HIP'}
+                   '2MASS':'2MASS ', 'HIP': 'HIP', 'WISE': 'WISE'}
 
         if write_id_attribute:
             dic = {'Gaia DR3': 'Gaia', 'Gaia DR2': 'Gaia',
-                   '2MASS':'tmass', 'HIP': 'Hip'}
+                   '2MASS':'tmass', 'HIP': 'Hip', 'WISE': 'Wise'}
         else:
             dic = {'Gaia DR3': 'DR3', 'Gaia DR2': 'DR2',
-                   '2MASS':'tmass', 'HIP': 'Hip'}
+                   '2MASS':'tmass', 'HIP': 'Hip', 'WISE': 'Wise'}
 
         ns = len(self.ID)
         newID = [''] * ns
@@ -3330,17 +3555,20 @@ class SampleObject(object):
             warnings.simplefilter('ignore')
             for i in range(ns):
                 found = False
-                res = self.SimbadIDs[i]
-                for rr in res:
-                    if str(rr).startswith(pattern_to_find[survey]):
-                        newID[i] = str(rr)
-                        found = True
-                        break
-                if found == False:
-                    if survey == '2MASS':
-                        newID[i] = survey+' J0000'
-                    else:
-                        newID[i] = survey+' 0000'
+                if self.ID['ID'][i].startswith(pattern_to_find[survey]):
+                    newID[i] = self.ID['ID'][i]
+                else:
+                    res = self.SimbadIDs[i]
+                    for rr in res:
+                        if str(rr).startswith(pattern_to_find[survey]):
+                            newID[i] = str(rr)
+                            found = True
+                            break
+                    if found == False:
+                        if survey == '2MASS':
+                            newID[i] = survey+' J0000'
+                        else:
+                            newID[i] = survey+' 0000'
 
         self.__dict__[dic[survey]+'ID'] = Table({'ID':newID})
     
@@ -3348,7 +3576,6 @@ class SampleObject(object):
 
         if self.__id_type == 'other':
             w, = np.where(np.char.find(np.array(self.ID['ID']), 'Gaia DR3') != -1)
-#            w, = np.where((np.char.find(np.array(self.ID['ID']), 'Gaia DR3') != -1) & (np.array(self.GaiaID['ID']) == 'Gaia DR3 0000'))
             if len(w) > 0:
                 self.GaiaID['ID'][w] = np.array([i.strip() for i in self.ID['ID'][w]])
         
@@ -3361,7 +3588,7 @@ class SampleObject(object):
         stars_to_query = np.array(list(self.ID['ID']))[index]
         with warnings.catch_warnings():
             warnings.simplefilter('ignore')
-            res2 = Simbad.query_objects(stars_to_query)
+            res2 = self.__simbad_instance.query_objects(stars_to_query)
 
         if res2 is None:
             return
@@ -3838,8 +4065,6 @@ class SampleObject(object):
 
                 t_hip_gaia_ids = np.array(t_hip[gaia_colnames[k]])
                 
-                # the following lines, used instead of np.intersect1d, allow for repetitions in gaia_ids
-#                __, i1, i2 = np.intersect1d(t_hip_gaia_ids, gaia_ids, return_indices = True)
                 w = where_v(gaia_ids, t_hip_gaia_ids)
                 i2, = np.where(w < len(t_hip_gaia_ids))
                 i1 = w[i2]
@@ -3876,8 +4101,11 @@ class SampleObject(object):
             self._get_survey_names('HIP')
             hip_ids = np.array(self.HipID['ID'])
             hip_ids = np.array([h.replace('A', '') for h in hip_ids])
+            w_B, = np.where(np.char.find(hip_ids, 'B') != -1)
+            if len(w_B) > 0:
+                hip_ids[w_B] = 'HIP 0000'
                 
-            t_hip = self._make_gaia_query(force_id_type='HIP',ind=w_fix, id_list = hip_ids)
+            t_hip = self._make_gaia_query(force_id_type='HIP',ind=w_fix, id_list=hip_ids)
 
             if len(t_hip) == 0:
                 return t
@@ -3890,8 +4118,6 @@ class SampleObject(object):
                             t_hip[col].mask[w_null_dr3] = True
 
             t_hip_ids = np.array(['HIP '+str(i) for i in t_hip['hipparcos_id']])
-            # the following lines, used instead of np.intersect1d, allow for repetitions in hip_ids
-#            __, i1, i2 = np.intersect1d(t_hip_ids, hip_ids, return_indices = True)
             w = where_v(hip_ids, t_hip_ids)
             i2, = np.where(w < len(t_hip_ids))
             i1 = w[i2]
@@ -4158,7 +4384,6 @@ class SampleObject(object):
                 elif col == 'tmass_id':
                     t[col] = ''
                 elif isinstance(underlying_value, (int, np.integer)):
-#                elif col_type in [int, np.int16, np.int32, np.int64]:
                     t[col] = 0
                 else:
                     t[col] = np.nan
@@ -4240,10 +4465,262 @@ class SampleObject(object):
             message = "Total time needed to retrieve photometry for "+ str(len(self.GaiaID))+ " targets: - {:0>2}:{:0>2}:{:05.2f}.".format(int(hours),int(minutes),seconds)
             self._print_log('info', message)
             print(message)
+            
+    def _get_phot_from_vizier(self):
+
+        self.surveys = ['gaia', '2mass', 'wise']
+        
+        
+        with warnings.catch_warnings():
+            self._get_survey_names('Gaia DR3', write_id_attribute=False)    
+            self._get_survey_names('Gaia DR2', write_id_attribute=False)    
+            self._get_survey_names('2MASS', write_id_attribute=False)    
+            self._get_survey_names('HIP', write_id_attribute=False)
+            if 'wise' in self.surveys:
+                self._get_survey_names('WISE', write_id_attribute=False)
+
+        dr3_dict = {'DR3Name': 'dr3_id','RA_ICRS': 'ra','DE_ICRS': 'dec',
+                    'e_RA_ICRS': 'ra_error','e_DE_ICRS': 'dec_error',
+                    'Plx': 'dr3_parallax','e_Plx': 'dr3_parallax_error',
+                    'RPlx': 'dr3_parallax_over_error','pmRA': 'dr3_pmra',
+                    'e_pmRA': 'dr3_pmra_error','pmDE': 'dr3_pmdec',
+                    'e_pmDE':'dr3_pmdec_error', 'RADEcor': 'dr3_ra_dec_corr',
+                    'RAPlxcor': 'dr3_ra_parallax_corr','RApmRAcor': 'dr3_ra_pmra_corr',
+                    'RApmDEcor': 'dr3_ra_pmdec_corr','DEPlxcor': 'dr3_dec_parallax_corr',
+                    'DEpmRAcor': 'dr3_dec_pmra_corr','DEpmDEcor': 'dr3_dec_pmdec_corr',
+                    'PlxpmRAcor': 'dr3_parallax_pmra_corr','PlxpmDEcor': 'dr3_parallax_pmdec_corr',
+                    'pmRApmDEcor': 'dr3_pmra_pmdec_corr','Solved': 'dr3_astrometric_params_solved',
+                    'RUWE': 'dr3_ruwe','FG': 'dr3_phot_g_mean_flux','e_FG': 'dr3_phot_g_mean_flux_error',
+                    'Gmag': 'dr3_phot_g_mean_mag','FBP': 'dr3_phot_bp_mean_flux',
+                    'e_FBP': 'dr3_phot_bp_mean_flux_error','BPmag': 'dr3_phot_bp_mean_mag',
+                    'FRP': 'dr3_phot_rp_mean_flux','e_FRP': 'dr3_phot_rp_mean_flux_error',
+                    'RPmag': 'dr3_phot_rp_mean_mag','E(BP/RP)': 'dr3_bp_rp',
+                    'BP-RP': 'dr3_phot_bp_rp_excess_factor','RV': 'dr3_rv','e_RV': 'dr3_rv_error',
+                    '2MASS': 'tmass_temp', 'AllWISE': 'wise_temp'}
+
+        dr2_dict = {'DR2Name': 'dr2_id','RA_ICRS': 'dr2_ra',
+                    'DE_ICRS': 'dr2_dec','e_RA_ICRS':'dr2_ra_error',
+                    'e_DE_ICRS':'dr2_dec_error','Epoch':'dr2_epoch',
+                    'Plx': 'dr2_parallax','e_Plx': 'dr2_parallax_error',
+                    'RPlx': 'dr2_parallax_over_error','pmRA': 'dr2_pmra',
+                    'e_pmRA': 'dr2_pmra_error','pmDE': 'dr2_pmdec',
+                    'e_pmDE': 'dr2_pmdec_error','RADEcor': 'dr2_ra_dec_corr',
+                    'RAPlxcor': 'dr2_ra_parallax_corr','RApmRAcor':'dr2_ra_pmra_corr',
+                    'RApmDEcor': 'dr2_ra_pmdec_corr','DEPlxcor': 'dr2_dec_parallax_corr',
+                    'DEpmRAcor': 'dr2_dec_pmra_corr','DEpmDEcor':'dr2_dec_pmdec_corr',
+                    'PlxpmRAcor':'dr2_parallax_pmra_corr','PlxpmDEcor':'dr2_parallax_pmdec_corr',
+                    'pmRApmDEcor':'dr2_pmra_pmdec_corr','Solved':'dr2_astrometric_params_solved',
+                    'FG':'dr2_phot_g_mean_flux','e_FG':'dr2_phot_g_mean_flux_error','Gmag':'dr2_phot_g_mean_mag',
+                    'FBP':'dr2_phot_bp_mean_flux','e_FBP':'dr2_phot_bp_mean_flux_error','BPmag':'dr2_phot_bp_mean_mag',
+                    'FRP':'dr2_phot_rp_mean_flux','e_FRP':'dr2_phot_rp_mean_flux_error','RPmag':'dr2_phot_rp_mean_mag',
+                    'BP-RP':'dr2_bp_rp','E(BR/RP)':'dr2_phot_bp_rp_excess_factor','RV': 'dr2_rv','e_RV': 'dr2_rv_error'}
+
+        hip_dict = {'HIP':'hipparcos_id','RArad':'hipparcos_ra','e_RArad':'hipparcos_ra_error',
+                    'DErad':'hipparcos_dec','e_DErad':'hipparcos_dec_error',
+                    'Plx':'hipparcos_parallax','e_Plx':'hipparcos_parallax_error',
+                    'pmRA':'hipparcos_pmra','e_pmRA':'hipparcos_pmra_error',
+                    'pmDE':'hipparcos_pmdec','e_pmDE':'hipparcos_pmdec_error',
+                    'Hpmag':'hipparcos_hp_mag'}
+
+        tmass_dict = {'RAJ2000': 'tmass_ra',
+                      'DEJ2000': 'tmass_dec',
+                      '2MASS': 'tmass_id',
+                      'Jmag': 'j_m',
+                      'e_Jmag': 'j_msigcom',
+                      'Hmag': 'h_m',
+                      'e_Hmag': 'h_msigcom',
+                      'Kmag': 'ks_m',
+                      'e_Kmag': 'ks_msigcom',
+                      'Qflg': 'ph_qual'}
+
+        wise_dict = {'AllWISE': 'allwise_id',
+                     'W1mag': 'w1mpro',
+                     'e_W1mag': 'w1mpro_error',
+                     'W2mag': 'w2mpro',
+                     'e_W2mag': 'w2mpro_error',
+                     'W3mag': 'w3mpro',
+                     'e_W3mag': 'w3mpro_error',
+                     'W4mag': 'w4mpro',
+                     'e_W4mag': 'w4mpro_error',
+                     'ccf': 'cc_flags',
+                     'ex': 'ext_flag',
+                     'var': 'var_flag',
+                     'qph': 'ph_qual_2',
+                     'RAJ2000': 'wise_ra',
+                     'DEJ2000': 'wise_dec',
+                     '2M': 'tmass_key'}
+        
+        all_tables = []
+
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            v_dr3 = Vizier(columns=list(dr3_dict.keys()))
+            v_dr3.VIZIER_SERVER = self.__vizier_server
+
+            all_tables_dr3 = []
+            empty_table_dr3 = v_dr3.query_object('beta Pic', catalog='I/355/gaiadr3', radius=10*u.arcsec)[0]
+            empty_table_dr3 = Table(empty_table_dr3, masked=True)
+            empty_table_dr3.mask = True
+            
+            for star_name in self.DR3ID['ID']:
+                dr3_table = v_dr3.query_object(star_name, catalog='I/355/gaiadr3', radius=10*u.arcsec)
+                if len(dr3_table) == 0:
+                    dr3_table = empty_table_dr3
+                else:
+                    dr3_table = dr3_table[0]
+                    w, = np.where(dr3_table['DR3Name'] == star_name)
+                    if len(w) == 0:
+                        dr3_table = empty_table_dr3
+                    else:
+                        dr3_table = dr3_table[w]
+
+                dr3_table['dr3_epoch'] = 2016
+                all_tables_dr3.append(dr3_table)
+            dr3_table = vstack(all_tables_dr3)
+            dr3_colnames = np.array(list(dr3_dict.keys()))
+            dr3_colnames = np.char.replace(dr3_colnames, 'E(BP/RP)', 'E_BP_RP_')
+            dr3_colnames = np.char.replace(dr3_colnames, '2MASS', '_2MASS')
+            dr3_table.rename_columns(list(dr3_colnames), list(dr3_dict.values()))
+            all_tables.append(dr3_table)
+
+            v_dr2 = Vizier(columns=list(dr2_dict.keys()))
+            v_dr2.VIZIER_SERVER = self.__vizier_server
+            all_tables_dr2 = []
+            empty_table_dr2 = v_dr2.query_object('beta Pic', catalog='I/345/gaia2', radius=10*u.arcsec)[0]
+            empty_table_dr2 = Table(empty_table_dr2, masked=True)
+            empty_table_dr2.mask = True
+            for star_name in self.DR2ID['ID']:
+                dr2_table = v_dr2.query_object(star_name, catalog='I/345/gaia2', radius=10*u.arcsec)
+                if len(dr2_table) == 0:
+                    dr2_table = empty_table_dr2
+                else:
+                    dr2_table = dr2_table[0]
+                    w, = np.where(dr2_table['DR2Name'] == star_name)
+                    if len(w) == 0:
+                        dr2_table = empty_table_dr2
+                    else:
+                        dr2_table = dr2_table[w]
+
+                all_tables_dr2.append(dr2_table)
+            dr2_table = vstack(all_tables_dr2)
+            dr2_colnames = np.array(list(dr2_dict.keys()))
+            dr2_colnames = np.char.replace(dr2_colnames, 'E(BR/RP)', 'E_BR_RP_')
+            dr2_table.rename_columns(list(dr2_colnames), list(dr2_dict.values()))
+            all_tables.append(dr2_table)
+
+            v_hip = Vizier(columns=list(hip_dict.keys()))
+            v_hip.VIZIER_SERVER = self.__vizier_server
+            all_tables_hip = []
+            empty_table_hip = v_hip.query_object('beta Pic', catalog='I/311/hip2', radius=10*u.arcsec)[0]
+            empty_table_hip = Table(empty_table_hip, masked=True)
+            empty_table_hip.mask = True
+            for star_name in self.HipID['ID']:
+                hip_table = v_hip.query_object(star_name, catalog='I/311/hip2', radius=10*u.arcsec)
+                if len(hip_table) == 0:
+                    hip_table = empty_table_hip
+                else:
+                    hip_table = hip_table[0]
+                    w, = np.where(np.array(hip_table['HIP'], dtype=str) == star_name.replace('HIP ',''))
+                    if len(w) == 0:
+                        hip_table = empty_table_hip
+                    else:
+                        hip_table = hip_table[w]
+
+                all_tables_hip.append(hip_table)
+            hip_table = vstack(all_tables_hip)
+            hip_colnames = np.array(list(hip_dict.keys()))
+            hip_table.rename_columns(list(hip_colnames), list(hip_dict.values()))
+            all_tables.append(hip_table)
+
+            v_tmass = Vizier(columns=list(tmass_dict.keys()))
+            v_tmass.VIZIER_SERVER = self.__vizier_server
+            all_tables_tmass = []
+            empty_table_tmass = v_tmass.query_object('beta Pic', catalog='II/246/out', radius=10*u.arcsec)[0]
+            empty_table_tmass = Table(empty_table_tmass, masked=True)
+            empty_table_tmass.mask = True
+            
+            new_2mass_ids = np.array(self.tmassID['ID'], dtype=object)
+            for j, star_name in enumerate(new_2mass_ids):
+                if star_name == '2MASS J0000':
+                    new_2mass_ids[j] = '2MASS J'+str(dr3_table['tmass_temp'][j])
+            self.tmassID['ID'] = new_2mass_ids
+            for j, star_name in enumerate(self.tmassID['ID']):
+                tmass_table = v_tmass.query_object(star_name, catalog='II/246/out', radius=10*u.arcsec)
+                if len(tmass_table) == 0:
+                    tmass_table = empty_table_tmass
+                else:
+                    tmass_table = tmass_table[0]
+                    w, = np.where(np.array(tmass_table['_2MASS'], dtype=str) == star_name.replace('2MASS J',''))
+                    if len(w) == 0:
+                        tmass_table = empty_table_tmass
+                    else:
+                        tmass_table = tmass_table[w]
+
+                all_tables_tmass.append(tmass_table)
+            tmass_table = vstack(all_tables_tmass)
+            tmass_colnames = np.array(list(tmass_dict.keys()))
+            tmass_colnames = np.char.replace(tmass_colnames, '2MASS', '_2MASS')
+            tmass_table.rename_columns(list(tmass_colnames), list(tmass_dict.values()))
+            all_tables.append(tmass_table)
+            
+            if 'wise' in self.surveys:
+                new_wise_ids = np.array(self.WiseID['ID'], dtype=object)
+                for j, star_name in enumerate(new_wise_ids):
+                    if star_name == 'WISE 0000':
+                        new_wise_ids[j] = 'WISEA '+str(dr3_table['wise_temp'][j])
+                self.WiseID['ID'] = new_wise_ids
+                v_wise = Vizier(columns=list(wise_dict.keys()))
+                v_wise.VIZIER_SERVER = self.__vizier_server
+                all_tables_wise = []
+                empty_table_wise = v_wise.query_object('beta Pic', catalog='II/328', radius=10*u.arcsec)[0]
+                empty_table_wise = Table(empty_table_wise, masked=True)
+                empty_table_wise.mask = True
+                for star_name in self.WiseID['ID']:
+                    wise_table = v_wise.query_object(star_name, catalog='II/328', radius=10*u.arcsec)
+                    if len(wise_table) == 0:
+                        wise_table = empty_table_wise
+                    else:
+                        wise_table = wise_table[0]
+                        w, = np.where(np.array(wise_table['AllWISE'], dtype=str) == star_name.replace('WISEA ','').replace('WISE ',''))
+                        if len(w) == 0:
+                            wise_table = empty_table_wise
+                        else:
+                            wise_table = wise_table[w]
+
+                    all_tables_wise.append(wise_table)
+                wise_table = vstack(all_tables_wise)
+                wise_colnames = np.array(list(wise_dict.keys()))
+                wise_colnames = np.char.replace(wise_colnames, '2M', '_2M')
+                wise_table.rename_columns(list(wise_colnames), list(wise_dict.values()))
+                all_tables.append(wise_table)
+            
+
+        with warnings.catch_warnings():        
+            warnings.simplefilter('ignore')
+            t = hstack(all_tables)
+            del t['tmass_temp'], t['wise_temp']
+
+        data=[]
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            dr3_gmag_corr, dr3_gflux_corr = self._correct_gband(t.field('dr3_bp_rp'), t.field('dr3_astrometric_params_solved'), t.field('dr3_phot_g_mean_mag'), t.field('dr3_phot_g_mean_flux'))
+            dr3_bp_rp_excess_factor_corr = self._dr3_correct_flux_excess_factor(t.field('dr3_bp_rp'), t.field('dr3_phot_bp_rp_excess_factor'))
+            dr3_g_mag_error, dr3_bp_mag_error, dr3_rp_mag_error = self._gaia_mag_errors(t.field('dr3_phot_g_mean_flux'), t.field('dr3_phot_g_mean_flux_error'), t.field('dr3_phot_bp_mean_flux'), t.field('dr3_phot_bp_mean_flux_error'), t.field('dr3_phot_rp_mean_flux'), t.field('dr3_phot_rp_mean_flux_error'))
+            dr2_bp_rp_excess_factor_corr = self._dr2_correct_flux_excess_factor(t.field('dr2_phot_g_mean_mag'), t.field('dr2_bp_rp'), t.field('dr2_phot_bp_rp_excess_factor'))
+            dr2_g_mag_error, dr2_bp_mag_error, dr2_rp_mag_error = self._gaia_mag_errors(t.field('dr2_phot_g_mean_flux'), t.field('dr2_phot_g_mean_flux_error'), t.field('dr2_phot_bp_mean_flux'), t.field('dr2_phot_bp_mean_flux_error'), t.field('dr2_phot_rp_mean_flux'), t.field('dr2_phot_rp_mean_flux_error'))
+            t_ext=Table([dr3_gmag_corr, dr3_gflux_corr, dr3_bp_rp_excess_factor_corr, dr3_g_mag_error, dr3_bp_mag_error, dr3_rp_mag_error, dr2_bp_rp_excess_factor_corr, dr2_g_mag_error, dr2_bp_mag_error, dr2_rp_mag_error],
+                names=['dr3_gmag_corr', 'dr3_gflux_corr','dr3_phot_bp_rp_excess_factor_corr', 'dr3_phot_g_mean_mag_error', 'dr3_phot_bp_mean_mag_error', 'dr3_phot_rp_mean_mag_error', 'dr2_phot_bp_rp_excess_factor_corr', 'dr2_g_mag_error', 'dr2_bp_mag_error', 'dr2_rp_mag_error'],
+                units=["mag", "", "", "mag", "mag", "mag", "", "mag", "mag", "mag"],
+                descriptions=['dr3 G-band mean mag corrected as per Riello et al. (2021)', 'dr3 G-band mean flux corrected as per Riello et al. (2021)', 'dr3 BP/RP excess factor corrected as per Riello et al. (2021)','dr3 Error on G-band mean mag', 'dr3 Error on BP-band mean mag', 'dr3 Error on RP-band mean mag', 'DR2 BP/RP excess factor corrected as per Squicciarini et al. (2021)', 'DR2 Error on G-band mean mag', 'DR2 Error on BP-band mean mag', 'DR2 Error on RP-band mean mag'])
+            t_ext['dr3_gflux_corr'].unit = u.electron/u.s
+            data.append(hstack([self.ID, t, t_ext]))
+
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            self.phot_table = vstack(data)
 
     def _fix_2mass(self, t):
 
-    #    w_fix, = np.where(t['tmass_id'] == '')
         w_fix, = np.where(t['tmass_id'].mask)
         if len(w_fix) == 0:
             return t
@@ -4273,8 +4750,6 @@ class SampleObject(object):
 
         queried_tmass_ids = np.array(['2MASS J'+i for i in t_tmass['tmass_id']])
         
-#        __, i1, i2 = np.intersect1d(queried_tmass_ids, tmass_ids, return_indices = True)
-        # the following lines, used instead of np.intersect1d, allow for repetitions in tmass_ids
         w = where_v(tmass_ids, queried_tmass_ids)
         i2, = np.where(w < len(queried_tmass_ids))
         i1 = w[i2]
@@ -4330,6 +4805,8 @@ class SampleObject(object):
             return np.array(column.filled(np.nan))
         except AttributeError:
             return np.array(column)
+        except TypeError:
+            return np.array(column.astype(float).filled(np.nan))
             
 
     def _divide_query(self, query, key_name=None,
@@ -5278,7 +5755,10 @@ class SampleObject(object):
                 n_masses_x_ages = n_masses*n_ages
                 sigma = np.full((n_masses_x_ages,n_filters),np.nan)
                 phot1, phot_err1 = np.zeros(phot.shape + (n_try,)), np.zeros(phot.shape + (n_try,))
-                for j in range(n_try): phot1[:,:,j], phot_err1[:,:,j] = SampleObject.app_to_abs_mag(app_phot+app_phot_err*np.random.normal(size=phot.shape),self.par+self.par_err*np.random.normal(size=n_objects),app_mag_error=app_phot_err,parallax_error=self.par_err)
+                for j in range(n_try): 
+                    phot1[:,:,j], phot_err1[:,:,j] = SampleObject.app_to_abs_mag(app_phot+app_phot_err*np.random.normal(size=phot.shape),
+                                                                                 self.par+self.par_err*np.random.normal(size=n_objects),
+                                                                                 app_mag_error=app_phot_err,parallax_error=self.par_err)
 
                 for i in range(n_objects):
                     
@@ -5353,7 +5833,8 @@ class SampleObject(object):
                             hot_p.append([])
                             code[i]=3
                             continue
-                        if save_maps: all_maps.append(chi2.reshape([n_masses,n_ages]))
+                            
+                        chi2_map_to_save = chi2.reshape([n_masses,n_ages])
                         chi2_red=chi2[accept_chi2]
                         keep, = np.where(chi2_red<(chi2[min_chi2_ind]+2.3)) #68.3% C.I
                         good_solutions_indices.append(accept_chi2[keep])
@@ -5414,6 +5895,7 @@ class SampleObject(object):
                             hp = np.zeros([n_masses,n_ages])
                             np.add.at(hp,i_ma,1/good_solutions_chi2)
                             hot_p.append(hp/np.nansum(hp))
+                            all_maps.append(chi2_map_to_save)
 
                         if has_companion:
 
@@ -5931,7 +6413,8 @@ class SampleObject(object):
 
         del self.t0, self.t1, self.done
 
-        for col_name in ['id', 'ID', 'source_id', 'object_name']:
+        found = False
+        for col_name in ['id', 'ID', 'source_id', 'object_name', 'dr3_id']:
             try:
                 original_names = np.array(self.ID[col_name], dtype=str)
                 found = True
@@ -6007,6 +6490,7 @@ class SampleObject(object):
             - col: string, required. Quantity to be plotted along the x axis (e.g.: 'G' or 'G-K')
             - mag: string, required. Quantity to be plotted along the y axis (e.g.: 'G' or 'G-K')
             - model_version: string, required. Selected model_version. Use ModelHandler.available() for further information on the available models.
+            - all valid keywords of a IsochroneGrid object, optional. Use to specify additional parameters of the models (e.g., metallicity).
             - plot_ages: numpy array or bool, optional. It can be either:
                 - a numpy array containing the ages (in Myr) of the isochrones to be plotted;
                 - False, not to plot any isochrone.
@@ -6015,7 +6499,7 @@ class SampleObject(object):
                 - a numpy array containing the masses (in M_sun) of the tracks to be plotted.
                 - False, not to plot any track.
               Default: [0.1,0.3,0.5,0.7,0.85,1.0,1.3,2].
-            - all valid keywords of a IsochroneGrid object, optional.
+            - errors: numpy array, optional. Use it only if data is a numpy array. Contains the errors associated to data (first row: errors on 'col', second row: errors on 'mag').
             - ids: list or numpy array of integers, optional. Array of indices, selects the subset of input data to be drawn.
             - xlim: list, optional. A two-element list with minimum and maximum value for the x axis.
             - ylim: list, optional. A two-element list with minimum and maximum value for the y axis.
@@ -6060,7 +6544,6 @@ class SampleObject(object):
         fig, ax = plt.subplots(figsize=figsize)
         IsochroneGrid.plot_isochrones(col,mag,model_version,ax,**kwargs2)
 
-        errors = kwargs['errors'] if 'errors' in kwargs else None
         ids = kwargs['ids'] if 'ids' in kwargs else None
         tofile = kwargs['tofile'] if 'tofile' in kwargs else False
         close = kwargs['close'] if 'close' in kwargs else True
@@ -6306,7 +6789,7 @@ class SampleObject(object):
             - reverse_yaxis: bool, optional. If True, reverses the x axis in the plot. Default: False.
             - tofile: string, optional. Full path to the output file where the plot will be saved to. Default: None.
             - cmap: string, optional. A valid colormap for the contour plot. Default: 'viridis'.
-            - size: int, optional. Size of axis labels and ticks. Default: 15.
+            - fontsize: int, optional. Size of axis labels and ticks. Default: 15.
             - colorbar: bool, optional. Whether to show a clorbar or not. Default: True.
             - ax: None or Axes object, optional. If not None, draws the figure over an axisting 'ax'. Default: None.
             Output: no output is returned, but the plot is drawn or overplotted in the current window.
@@ -6345,10 +6828,9 @@ class SampleObject(object):
 
         E2 = ee.reshape(n,n)
 
-        size = kwargs['fontsize'] if 'fontsize' in kwargs else 15
-        col_bar = kwargs['colorbar'] if 'colorbar' in kwargs else True
-        oplot = kwargs['oplot'] if 'oplot' in kwargs else False
-        ax = kwargs['ax'] if 'ax' in kwargs else None
+        size = kwargs.get('fontsize', 15)
+        col_bar = kwargs.get('colorbar', True)
+        ax = kwargs.get('ax', None)
 
         close = False
         if ax == None:
@@ -6910,10 +7392,10 @@ class SampleObject(object):
             - dec1: float or numpy array, required. Declination of the first star. If unitless, it is interpreted as if measured in degrees.
             - ra2: float or numpy array, required. Right ascension of the second star. If unitless, it is interpreted as if measured in degrees.
             - dec2: float or numpy array, required. Declination of the second star. If unitless, it is interpreted as if measured in degrees.
-            - ra1_err: float or numpy array, required if error==True. Error on RA, first star. If unitless, it is interpreted as if measured in degrees. Default: None.
-            - dec1_err: float or numpy array, required if error==True. Error on dec, first star. If unitless, it is interpreted as if measured in degrees. Default: None.
-            - ra2_err: float or numpy array, required if error==True. Error on RA, second star. If unitless, it is interpreted as if measured in degrees. Default: None.
-            - dec2_err: float or numpy array, required if error==True. Error on dec, second star. If unitless, it is interpreted as if measured in degrees. Default: None.
+            - ra1_err: float or numpy array, required if error==True. Error on RA, first star. If unitless, it is interpreted as if measured in degrees. Default: 0.
+            - dec1_err: float or numpy array, required if error==True. Error on dec, first star. If unitless, it is interpreted as if measured in degrees. Default: 0.
+            - ra2_err: float or numpy array, required if error==True. Error on RA, second star. If unitless, it is interpreted as if measured in degrees. Default: 0.
+            - dec2_err: float or numpy array, required if error==True. Error on dec, second star. If unitless, it is interpreted as if measured in degrees. Default: 0.
             - error: bool, optional. If True, propagates the errors into the final estimate(s).
             Output:
             - dist: float or numpy array. Distance between (each couple of) coordinates [deg].
@@ -7009,6 +7491,29 @@ class SampleObject(object):
                 self.__logger.warning(message)
             elif ltype == 'error':
                 self.__logger.error(message)
+                
+    def get_gaia_query(self, id_list=None):
+
+        """
+        Returns the Gaia ADQL query launched when a SampleObject instance (mode 1) is created.
+        It can be useful for manual queries when remote queries via python are not working.
+            Input:
+            - id_list: numpy array, optional. List of stars to be queried. It must be a subset of self.ID.
+            
+            Output:
+            - x: qstr: string. ADQL query string.
+        """
+        
+        data = []
+        nst = len(self.GaiaID)
+        n_chunks = 1
+        done = np.zeros(nst, dtype=bool)
+        todo, = np.where(done==False)
+        query_list = self._list_chunk(todo, id_list=id_list)
+        qstr = self._query_string(query_list)
+
+        return qstr
+                
 
 
 class FitParams(object):
@@ -7453,7 +7958,7 @@ class FitParams(object):
 
         if hasattr(self['fit_status'],'__len__') == False:
             if self['fit_status'] != 0:
-                print('No solution was found for star '+str(i)+'. Check the log for details.')
+                print(f'No solution was found for star 0 = {self.original_IDs[0]}. Check the log for details.')
                 return
             m_sol = self['all_solutions']['mass']
 
@@ -7483,7 +7988,7 @@ class FitParams(object):
                     plt.plot([iso_mass[j],iso_mass[j]],[iso_age[0],iso_age[-1]],color='white',linewidth=0.3)
                 for j in range(len(iso_age)):
                     plt.plot([iso_mass[i70],iso_mass[i85]],[iso_age[j],iso_age[j]],color='white',linewidth=0.3)
-                plt.title(r'$\chi^2$ map for star 0, '+str.upper(model))
+                plt.title(r'$\chi^2$ map for star 0 = {0}, {1}'.format(self.original_IDs[0], str.upper(model)))
             elif dtype == 'weights':
                 best = np.nanmax(chi2)
                 arg_best = np.nanargmax(chi2)
@@ -7504,7 +8009,7 @@ class FitParams(object):
                 for j in range(len(iso_age)):
                     plt.plot([iso_mass[i70], iso_mass[i85]], [iso_age[j], iso_age[j]],
                              color='white', linewidth=0.3)
-                plt.title('weight map for star 0, '+str.upper(model))
+                plt.title('weight map for star 0 = {0}, {1}'.format(self.original_IDs[0], str.upper(model)))
 
             plt.ylabel(r'age [Myr]')
             plt.xlabel(r'mass [$M_\odot$]')
@@ -7559,7 +8064,7 @@ class FitParams(object):
                     for j in range(len(iso_age)):
                         plt.plot([iso_mass[i70], iso_mass[i85]], [iso_age[j], iso_age[j]],
                                  color='white', linewidth=0.3)
-                    plt.title(r'$\chi^2$ map for star '+str(i)+', '+str.upper(model))
+                    plt.title(r'$\chi^2$ map for star {0} = {1}, {2}'.format(i, self.original_IDs[i], str.upper(model)))
                 elif dtype == 'weights':
                     best = np.nanmax(chi2)
                     arg_best = np.nanargmax(chi2)
@@ -7580,7 +8085,7 @@ class FitParams(object):
                     for j in range(len(iso_age)):
                         plt.plot([iso_mass[i70], iso_mass[i85]], [iso_age[j], iso_age[j]],
                                  color='white', linewidth=0.3)
-                    plt.title('weight map for star '+str(i)+', '+str.upper(model))
+                    plt.title('weight map for star {0} = {1}, {2}'.format(i, self.original_IDs[i], str.upper(model)))
 
                 plt.ylabel(r'age [Myr]')
                 plt.xlabel(r'mass [$M_\odot$]')
@@ -7900,11 +8405,15 @@ class CurveObject(object):
         except KeyError:
             self.platescale = float(input('Platescale not found. Please insert a value [mas/px]: '))
              
-        necessary_parameters = ['parallax', 'parallax_error', 'app_mag', 'app_mag_error', 'band', 'age']
-
+        necessary_parameters = ['parallax', 'parallax_error', 'band', 'age']
         for param in necessary_parameters:
             if param not in stellar_parameters.keys():
                 raise KeyError("A valid value for '{0}' is required to be present in the 'stellar_parameter' dictionary.".format(param))
+        seminecessary_parameters = ['app_mag', 'app_mag_error']
+        if 'mags' not in file_type:
+            for param in seminecessary_parameters:
+                if param not in stellar_parameters.keys():
+                    raise KeyError("A valid value for '{0}' is required to be present in the 'stellar_parameter' dictionary.".format(param))
                 
         if ('age_error' not in stellar_parameters.keys()) & (('age_min' not in stellar_parameters.keys()) | ('age_max' not in stellar_parameters.keys())):
             raise KeyError("One between 'age_error' and the 'age_min'/'age_max' doublet must be present in the 'stellar_parameter' dictionary.")
@@ -8331,7 +8840,7 @@ class CurveObject(object):
 
         phot, phot_err = self.mag_limits, self.mag_limits_err
         app_phot, app_phot_err = self.mag_limits_app, self.mag_limits_app_err
-        star_app_phot, star_app_phot_err = self.stellar_parameters['app_mag'], self.stellar_parameters['app_mag_error']
+        star_app_phot, star_app_phot_err = self.stellar_parameters.get('app_mag', np.nan), self.stellar_parameters.get('app_mag_error', np.nan)
         par, par_err, ebv, ebv_err = self.stellar_parameters['parallax'], self.stellar_parameters['parallax_error'], \
         self.stellar_parameters['ebv'], self.stellar_parameters['ebv_error']
 
@@ -8718,17 +9227,29 @@ class DetectionMap(object):
             - a 2D numpy array, with size (n_points, 2), where the first column stores contrasts, the second one separations in arcsec;
             - a tuple (contrasts, separations), with the two items being numpy arrays as in 1);
             - a valid .fits file containing the data, formatted as in the array case.
+        - if file_type = 'separation_contrast':
+            - a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one contrasts;
+            - a tuple (separations, contrasts), with the two items being numpy arrays as in 1);
+            - a valid .fits file containing the data, formatted as in the array case.
+        - if file_type = 'appmags_separation':
+            - a 2D numpy array, with size (n_points, 2), where the first column stores apparent magnitudes, the second one separations in arcsec;
+            - a tuple (app_mags, separations), with the two items being numpy arrays as in 1);
+            - a valid .fits file containing the data, formatted as in the array case.
+        - if file_type = 'separation_appmags':
+            - a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one apparent magnitudes;
+            - a tuple (separations, app_mags), with the two items being numpy arrays as in 1);
+            - a valid .fits file containing the data, formatted as in the array case.
         - if file_type = 'contrast_map':
             - a 2D numpy array, with size (n_x, n_y), representing the contrasts achieved for any pixel in the original image;
             - a valid .fits file containing the data, formatted as in the array case.
     - file_type: string, required. It can be either:
-        - 'contrast_separation', if a 1D curve(separation) with shape (n_points, 2) is provided;
+        - 'contrast_separation' or 'separation_contrast', if a 1D contrast curve, c(separation), with shape (n_points, 2) is provided;
+        - 'appmags_separation' or 'separation_appmags', if a 1D apparent magnitude curve, m(separation), with shape (n_points, 2) is provided;
         - 'contrast_map', if a 2D curve(x, y) is provided. A 3D map (lambda, x, y) is accepted too.
-    - stellar_parameters: dict, required. A dictionary containing information for the star under consideration. The following keywords must be present:
+    - stellar_parameters: dict, required. A dictionary containing information for the star under consideration.
+        The following keywords must be present:
         - 'parallax': float. Stellar parallax [mas];
         - 'parallax_error': float. Uncertainty on stellar parallax [mas];
-        - 'app_mag': float. Apparent magnitude of the star in the 'band' band [mag];
-        - 'app_mag_error': float. Uncertainty on 'app_mag' [mag];
         - 'band': string or list. Filter(s) which the map refers to. It (They) should be valid filter name(s) for MADYS;
           If the input map is a 3D map (band, x, y), a list can be used to attribute the individual slices along the first axis
           to different bands. In this case, the program will convert each slice individually and then take (pixel-wise) the best mass limits.
@@ -8737,7 +9258,10 @@ class DetectionMap(object):
           - 'age_error': float. Uncertainty on stellar age [Myr]. It must be larger than 0.
           - a couple 'age_min', 'age_max': float. Lower and upper values for stellar age [Myr].
             'age', 'age_min', 'age_max' must strictly satisfy the relation: age_min < age < age_max.
-        For extinction, two possibility exist. Either it is set explicitly through the following doublet of keywords:
+        The following keywords must be present if the input data are contrasts:
+        - 'app_mag': float. Apparent magnitude of the star in the 'band' band [mag];
+        - 'app_mag_error': float. Uncertainty on 'app_mag' [mag];
+        As for extinction, two possibility exist. Either it is set explicitly through the following doublet of keywords:
         - 'ebv': float. E(B-V) reddening for the star [mag];
         - 'ebv_error': float. Uncertainty on E(B-V) [mag];
         or coordinates must be specified to allow the program to estimate E(B-V):
@@ -8752,7 +9276,7 @@ class DetectionMap(object):
             - 'PIXTOARC': float. Platescale [mas/px].
       This dictionary is not provided if 'file' is a file path because these two keywords are assumed to be found in the .fits file's header. 
       If this is not the case, the program will ask for manual input.
-    - data_unit: string, optional. Choose 'magnitude' if the map is expressed in magnitudes, 'flux' if in flux contrast. Default: 'flux'.
+    - data_unit: string, optional. Choose 'mag' if the map is expressed in magnitudes, 'flux' if in flux contrast. Default: 'flux' if the input data are contrasts, 'mag' if apparent magnitudes.
     - rescale_flux: float, optional. Renormalization constant the flux is to be multiplied by. Default: 1.
     - minimum_contrast: float, optional. Minimum contrast (after renormalization) to be considered. Every smaller value will be set equal to its value. Default: None (=not set).
     - verbose: bool, optional. Set it to True to print information about the process execution. Default: True.
@@ -8809,7 +9333,13 @@ class DetectionMap(object):
     
     6) save_dpm
     Saves a detection probability map to a .fits file.
-    
+
+    7) get_map_contours
+    Function that extracts the required contour levels from a DPM.
+
+    8) plot_completeness_map
+    Advanced plotting function for a DPM.
+
     
     """
 
@@ -8818,76 +9348,106 @@ class DetectionMap(object):
 
         self.__input = copy.deepcopy(kwargs)
         self.file = file
-        self.data_unit = kwargs['data_unit'] if 'data_unit' in kwargs else 'flux'
-        self.rescale_flux = kwargs['rescale_flux'] if 'rescale_flux' in kwargs else 1.
-        self.minimum_contrast = kwargs['minimum_contrast'] if 'minimum_contrast' in kwargs else None
+        data_unit = 'mag' if 'mags' in file_type else 'flux'
+        self.data_unit = kwargs.get('data_unit', data_unit)
+        self.rescale_flux = kwargs.get('rescale_flux', 1.)
+        self.minimum_contrast = kwargs.get('minimum_contrast', None)
         
         self.input_type = self._infer_input_type(file, file_type)
         self.stellar_parameters = self._check_valid_inputs(file_type, stellar_parameters, **kwargs)
         self.file_type = file_type
-        self.verbose = kwargs['verbose'] if 'verbose' in kwargs else True
+        self.verbose = kwargs.get('verbose', True)
 
         band = self.stellar_parameters['band']
         self.band = band
-        self.separations, self.contrasts, self.contrasts_mag, self.header = self._import_data(file, file_type)
+        if file_type in ['appmags_separation', 'separation_appmags']:
+            self.separations, self.mag_limits_app, __, self.header = self._import_data(file, file_type)
+        else:
+            self.separations, self.contrasts, self.contrasts_mag, self.header = self._import_data(file, file_type)
                 
-        if len(self.contrasts.shape) == 3:
+        input_len = self.__dict__.get('contrasts', np.array([0])).shape
+        if len(input_len) == 3:
             if isinstance(band, str):
                 raise ValueError(f"The input array has a wavelength dimension, but the number of wvl ({self.contrasts.shape[0]}) is different from the number of filters in stellar_parameters['band'] (1). Please fix the ambiguity.")
             elif isinstance(band, list):
                 if len(band) != self.contrasts.shape[0]:
                     raise ValueError(f"The input array has a wavelength dimension, but the number of wvl ({self.contrasts.shape[0]}) is different from the number of filters in stellar_parameters['band'] ({len(self.band)}). Please fix the ambiguity.")
-        
-        if self.file_type == 'contrast_separation':
-            self.platescale = np.nan
-        else:
+            
+        if self.file_type == 'contrast_map':
             self.platescale = self.header['PIXTOARC'] if self.input_type == 'file' else kwargs['sequence_parameters']['PIXTOARC']
+        else:
+            self.platescale = np.nan
+            
         if 'exodmc_params' in kwargs:
             exodmc_parameters = kwargs['exodmc_params']
         
         
-        star_app_phot, star_app_phot_err = self.stellar_parameters['app_mag'], self.stellar_parameters['app_mag_error']
+        star_app_phot, star_app_phot_err = self.stellar_parameters.get('app_mag', np.nan), self.stellar_parameters.get('app_mag_error', np.nan)
         par, par_err = self.stellar_parameters['parallax'], self.stellar_parameters['parallax_error']
         ebv, ebv_err = self.stellar_parameters['ebv'], self.stellar_parameters['ebv_error']
         
         
-        
         if isinstance(band, str):
-            self.star_abs_phot, self.star_abs_phot_err = SampleObject.app_to_abs_mag(star_app_phot,
-                                                                                     par, app_mag_error=star_app_phot_err,
-                                                                                     parallax_error=par_err,
-                                                                                     ebv=ebv, ebv_error=ebv_err,
-                                                                                     filters=[band])
-            self.mag_limits = self.contrasts_mag + self.star_abs_phot
+            if file_type in ['appmags_separation', 'separation_appmags']:
+                self.mag_limits, self.mag_limits_err = SampleObject.app_to_abs_mag(self.mag_limits_app,
+                                                                                   par, app_mag_error=np.zeros_like(par),
+                                                                                   parallax_error=par_err,
+                                                                                   ebv=ebv, ebv_error=ebv_err,
+                                                                                   filters=[band])
+                self.mag_limits_app_err = 0
+            else:
+                self.star_abs_phot, self.star_abs_phot_err = SampleObject.app_to_abs_mag(star_app_phot,
+                                                                                         par, app_mag_error=star_app_phot_err,
+                                                                                         parallax_error=par_err,
+                                                                                         ebv=ebv, ebv_error=ebv_err,
+                                                                                         filters=[band])
+                self.mag_limits = self.contrasts_mag + self.star_abs_phot
+                self.mag_limits_err = self.star_abs_phot_err
+                self.mag_limits_app = self.contrasts_mag + star_app_phot
+                self.mag_limits_app_err = star_app_phot_err
             
         else:
             
-            if file_type == 'contrast_separation':
-                raise ValueError('The multifilter case is not yet implemented for 1D contrast curves.')
-            else:
+            if file_type == 'contrast_map':
                 s = self.contrasts.shape
                 if len(s) == 2:
                     raise ValueError('Inconsistent inputs: the provided map is 2D but more than one filter was provided.')
                 elif s[0] != len(band):
                     raise ValueError(f'Inconsistent inputs: the no. of filters in the image {s[0]} is not equal to the no. of filters provided through the "band" keyword {len(band)}.')
+            else:
+                raise ValueError('The multifilter case is not yet implemented for 1D contrast/app_mag curves.')
             
-            all_abs_phot = []
-            all_abs_phot_err = []
-            for b in band:
-                abs_phot, abs_phot_err = SampleObject.app_to_abs_mag(star_app_phot,
-                                                                     par, app_mag_error=star_app_phot_err,
-                                                                     parallax_error=par_err,
-                                                                     ebv=ebv, ebv_error=ebv_err,
-                                                                     filters=[b])
-                all_abs_phot.append(abs_phot)
-                all_abs_phot_err.append(abs_phot_err)
-            self.star_abs_phot = all_abs_phot
-            self.star_abs_phot_err = all_abs_phot_err
-            self.mag_limits = [self.contrasts_mag + i for i in self.star_abs_phot]
-            
-        self.mag_limits_err = self.star_abs_phot_err
-        self.mag_limits_app = self.contrasts_mag + star_app_phot
-        self.mag_limits_app_err = star_app_phot_err
+            if file_type in ['appmags_separation', 'separation_appmags']:
+                all_abs_phot = []
+                all_abs_phot_err = []
+                for b in band:
+                    mag_limits, mag_limits_err = SampleObject.app_to_abs_mag(self.mag_limits_app,
+                                                                             par, app_mag_error=np.zeros_like(par),
+                                                                             parallax_error=par_err,
+                                                                             ebv=ebv, ebv_error=ebv_err,
+                                                                             filters=[b])
+                    all_abs_phot.append(mag_limits)
+                    all_abs_phot_err.append(mag_limits_err)
+                self.mag_limits = all_abs_phot
+                self.mag_limits_err = all_abs_phot_err
+                self.mag_limits_app_err = [0] * len(all_abs_phot)
+            else:
+                all_abs_phot = []
+                all_abs_phot_err = []
+                for b in band:
+                    abs_phot, abs_phot_err = SampleObject.app_to_abs_mag(star_app_phot,
+                                                                         par, app_mag_error=star_app_phot_err,
+                                                                         parallax_error=par_err,
+                                                                         ebv=ebv, ebv_error=ebv_err,
+                                                                         filters=[b])
+                    all_abs_phot.append(abs_phot)
+                    all_abs_phot_err.append(abs_phot_err)
+                self.star_abs_phot = all_abs_phot
+                self.star_abs_phot_err = all_abs_phot_err
+                self.mag_limits = [self.contrasts_mag + i for i in self.star_abs_phot]
+                self.mag_limits_err = self.star_abs_phot_err
+                self.mag_limits_app = self.contrasts_mag + star_app_phot
+                self.mag_limits_app_err = star_app_phot_err
     
         object_found = False
         if 'sequence_parameters' in kwargs:
@@ -8973,9 +9533,60 @@ class DetectionMap(object):
                 else:
                     raise FileNotFoundError(f'Input file {input_file_or_array} could not be found. Exiting.')
             else:
-                msg = """The provided input does not appear to be valid. Accepted inputs:
+                msg = """The provided input for 'file_type'='contrast_separation' does not appear to be valid. Accepted inputs:
                     1) a 2D numpy array, with size (n_points, 2), where the first column stores contrasts, the second one separations in arcsec;
                     2) a tuple (contrasts, separations), with the two items being numpy arrays as in 1);
+                    3) a valid .fits file containing the data, formatted as in 1).
+                """
+                raise ValueError(msg)
+        elif file_type == 'separation_contrast':
+            if isinstance(input_file_or_array, np.ndarray):
+                return 'array'
+            elif isinstance(input_file_or_array, tuple):
+                return 'array'
+            elif input_file_or_array.endswith('.fits'):
+                if os.path.isfile(input_file_or_array):
+                    return 'file'
+                else:
+                    raise FileNotFoundError(f'Input file {input_file_or_array} could not be found. Exiting.')
+            else:
+                msg = """The provided input for 'file_type'='separation_contrast' does not appear to be valid. Accepted inputs:
+                    1) a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one contrasts;
+                    2) a tuple (separations, contrasts), with the two items being numpy arrays as in 1);
+                    3) a valid .fits file containing the data, formatted as in 1).
+                """
+                raise ValueError(msg)
+        elif file_type == 'appmags_separation':
+            if isinstance(input_file_or_array, np.ndarray):
+                return 'array'
+            elif isinstance(input_file_or_array, tuple):
+                return 'array'
+            elif input_file_or_array.endswith('.fits'):
+                if os.path.isfile(input_file_or_array):
+                    return 'file'
+                else:
+                    raise FileNotFoundError(f'Input file {input_file_or_array} could not be found. Exiting.')
+            else:
+                msg = """The provided input for 'file_type'='appmags_separation' does not appear to be valid. Accepted inputs:
+                    1) a 2D numpy array, with size (n_points, 2), where the first column stores apparent magnitudes, the second one separations in arcsec;
+                    2) a tuple (app_mags, separations), with the two items being numpy arrays as in 1);
+                    3) a valid .fits file containing the data, formatted as in 1).
+                """
+                raise ValueError(msg)
+        elif file_type == 'separation_appmags':
+            if isinstance(input_file_or_array, np.ndarray):
+                return 'array'
+            elif isinstance(input_file_or_array, tuple):
+                return 'array'
+            elif input_file_or_array.endswith('.fits'):
+                if os.path.isfile(input_file_or_array):
+                    return 'file'
+                else:
+                    raise FileNotFoundError(f'Input file {input_file_or_array} could not be found. Exiting.')
+            else:
+                msg = """The provided input for 'file_type'='separation_appmags' does not appear to be valid. Accepted inputs:
+                    1) a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one apparent magnitudes;
+                    2) a tuple (separations, app_mags), with the two items being numpy arrays as in 1);
                     3) a valid .fits file containing the data, formatted as in 1).
                 """
                 raise ValueError(msg)
@@ -8986,31 +9597,34 @@ class DetectionMap(object):
                 if os.path.isfile(input_file_or_array):
                     return 'file'
             else:
-                msg = """The provided input does not appear to be valid. Accepted inputs:
+                msg = """The provided input for 'file_type'='contrast_map' does not appear to be valid. Accepted inputs:
                     1) a 2D numpy array, with size (n_x, n_y), representing the contrasts achieved for any pixel in the original image;
                     2) a valid .fits file containing the data, formatted as in 1).
                 """
                 raise ValueError(msg)
         else:
-            raise ValueError('File type must be either "contrast_separation" or "contrast_map"!')
+            raise ValueError("File type must be one among: 'contrast_separation', 'separation_contrast', 'appmags_separation', 'separation_appmags', 'contrast_map'!")
     
     def _check_valid_inputs(self, file_type, stellar_parameters, **kwargs):
 
+        valid_file_types = ['contrast_separation', 'separation_contrast', 'appmags_separation', 'separation_appmags', 'contrast_map']
+        error_msg = 'Invalid input for keyword "file_type". Please provide one among the following: "{0}".'.format('", "'.join(valid_file_types))
+        
         if isinstance(file_type, str) == False:
-            raise TypeError("Invalid input for keyword 'file_type'. Please provide a string named 'contrast_separation' or 'contrast_map'.")
-        elif file_type not in ['contrast_separation', 'contrast_map']:
-            raise ValueError("Invalid input for keyword 'file_type'. Please provide a string named 'contrast_separation' or 'contrast_map'.")
-
+            raise TypeError(error_msg)
+        elif file_type not in valid_file_types:
+            raise ValueError(error_msg)
+            
         if isinstance(stellar_parameters, dict) == False:
             wrong_type = str(type(stellar_parameters)).replace('<class ','').replace('>','')
             raise TypeError('Invalid input of type {0}. Please provide a dictionary with stellar parameters.'.format(wrong_type))
 
 
-        if file_type == 'contrast_separation':
-            seq_params_dict = {'OBJECT': 'name of the star'}
-        else:
+        if file_type == 'contrast_map':
             seq_params_dict = {'OBJECT': 'name of the star',
                                'PIXTOARC': 'platescale [mas/px]'}
+        else:
+            seq_params_dict = {'OBJECT': 'name of the star'}
 
         if self.input_type == 'array':
             error = False
@@ -9029,9 +9643,7 @@ class DetectionMap(object):
                     msg += f'\n    - {key}: {seq_params_dict[key]}.'
                 raise ValueError(msg)
         else:
-            if file_type == 'contrast_separation':
-                self.platescale = np.nan
-            else:
+            if file_type == 'contrast_map':
                 try:
                     self.platescale = fits.getheader(self.file)['PIXTOARC']
                 except KeyError:
@@ -9041,12 +9653,18 @@ class DetectionMap(object):
                     {e}
                     """
                     raise Exception(msg) from None
+            else:
+                self.platescale = np.nan
 
-        necessary_parameters = ['parallax', 'parallax_error', 'app_mag', 'app_mag_error', 'band', 'age']
-
+        necessary_parameters = ['parallax', 'parallax_error', 'band', 'age']
         for param in necessary_parameters:
             if param not in stellar_parameters.keys():
                 raise KeyError("A valid value for '{0}' is required to be present in the 'stellar_parameter' dictionary.".format(param))
+        seminecessary_parameters = ['app_mag', 'app_mag_error']
+        if 'mags' not in file_type:
+            for param in seminecessary_parameters:
+                if param not in stellar_parameters.keys():
+                    raise KeyError("A valid value for '{0}' is required to be present in the 'stellar_parameter' dictionary.".format(param))
 
         if ('age_error' not in stellar_parameters.keys()) & (('age_min' not in stellar_parameters.keys()) | ('age_max' not in stellar_parameters.keys())):
             raise KeyError("One between 'age_error' and the 'age_min'/'age_max' doublet must be present in the 'stellar_parameter' dictionary.")
@@ -9066,10 +9684,8 @@ class DetectionMap(object):
             if age_max - age < 1e-8:
                 raise ValueError(f"'age_max' should be greater than 'age', but you provided {age_max} Myr and {age} Myr respectively.")
             
-            
         if (('ebv' not in stellar_parameters.keys()) | ('ebv_error' not in stellar_parameters.keys())) & (('ra' not in stellar_parameters.keys()) | ('dec' not in stellar_parameters.keys())):
             raise KeyError("One doublet between 'ebv'/'ebv_error' or 'ra'/'dec' must be present in the 'stellar_parameter' dictionary.")
-
 
         band = stellar_parameters['band']
 
@@ -9094,9 +9710,9 @@ class DetectionMap(object):
             stellar_parameters['ebv'] = ebv
             stellar_parameters['ebv_error'] = 0.
 
-        data_unit = kwargs['data_unit'] if 'data_unit' in kwargs else 'flux'
-        rescale_flux = kwargs['rescale_flux'] if 'rescale_flux' in kwargs else 1.
-        minimum_contrast = kwargs['minimum_contrast'] if 'minimum_contrast' in kwargs else None
+        data_unit = kwargs.get('data_unit', 'flux')
+        rescale_flux = kwargs.get('rescale_flux', 1.)
+        minimum_contrast = kwargs.get('minimum_contrast', None)
 
         if data_unit not in ['flux','magnitude']:
             raise ValueError("Please select a valid unit for the contrast curve: 'flux' if flux ratios, 'magnitude' if in mag units.")
@@ -9143,7 +9759,11 @@ class DetectionMap(object):
     
     def _import_data(self, input_file_or_array, file_type):
 
-        if file_type == 'contrast_separation':
+        valid_file_types = ['contrast_separation', 'separation_contrast', 'appmags_separation', 'separation_appmags', 'contrast_map']
+        error_msg = 'Invalid input for keyword "file_type". Please provide one among the following: "{0}".'.format('", "'.join(valid_file_types))
+        
+        if file_type in ['contrast_separation', 'appmags_separation']:
+            s = 'contrast' if file_type == 'contrast_separation' else 'apparent magnitude'
             if self.input_type == 'array':
                 if isinstance(input_file_or_array, np.ndarray):
                     data = input_file_or_array
@@ -9152,22 +9772,55 @@ class DetectionMap(object):
                     elif data.shape[1] != 2:
                         raise ValueError('The shape of the provided numpy array is invalid. It must have shape=(n, 2), but it has shape {0}'.format(data.shape))
                     
-                    contrasts, separations = data[:,0].ravel(), data[:,1].ravel()
+                    contrasts, separations = data[:, 0].ravel(), data[:, 1].ravel()
                     header = fits.Header()
                 elif isinstance(input_file_or_array, tuple):
                     contrasts, separations = input_file_or_array
                     if (len(contrasts.shape) > 1) & (np.prod(contrasts.shape) > np.max(contrasts.shape)):
-                        raise ValueError('The shape of the provided contrast array is invalid. It must have shape=(n), but it has shape {0}'.format(contrasts.shape))
+                        raise ValueError('The shape of the provided {0} array is invalid. It must have shape=(n), but it has shape {1}'.format(s, contrasts.shape))
                     if (len(separations.shape) > 1) & (np.prod(separations.shape) > np.max(separations.shape)):
-                        raise ValueError('The shape of the provided separations array is invalid. It must have shape=(n), but it has shape {0}'.format(separations.shape))
+                        raise ValueError('The shape of the provided separation array is invalid. It must have shape=(n), but it has shape {0}'.format(separations.shape))
                     contrasts, separations = contrasts.ravel(), separations.ravel()
                     if len(contrasts) != len(separations):
-                        raise ValueError('The shapes of the provided (contrasts, separations) are not consistent. The former has {0} elements, while the latter has {1}'.format(len(contrasts), len(separations)))
+                        raise ValueError('The shapes of the provided ({0}s, separations) are not consistent. The former has {1} elements, while the latter has {2}'.format(s, len(contrasts), len(separations)))
                     header = fits.Header()
             else:
                 try:
                     data = fits.getdata(input_file_or_array)
-                    contrasts, separations = data[:,0].ravel(), data[:,1].ravel()
+                    contrasts, separations = data[:, 0].ravel(), data[:, 1].ravel()
+                    header = fits.getheader(input_file_or_array)
+                except Exception as e:
+                    msg = f"""The input does not appear to be a valid .fits file. Exiting with the following error: 
+                    {e}"""
+                    raise Exception(msg) from None
+            w, = np.where(contrasts != 0)
+            contrasts, separations = contrasts[w], separations[w]
+        elif file_type in ['separation_contrast', 'separation_appmags']:
+            s = 'contrast' if file_type == 'separation_contrast' else 'apparent magnitude'
+            if self.input_type == 'array':
+                if isinstance(input_file_or_array, np.ndarray):
+                    data = input_file_or_array
+                    if len(data.shape) != 2:
+                        raise ValueError('The shape of the provided numpy array is invalid. It must have shape=(n, 2), but it has shape {0}'.format(data.shape))
+                    elif data.shape[1] != 2:
+                        raise ValueError('The shape of the provided numpy array is invalid. It must have shape=(n, 2), but it has shape {0}'.format(data.shape))
+                    
+                    contrasts, separations = data[:, 1].ravel(), data[:, 0].ravel()
+                    header = fits.Header()
+                elif isinstance(input_file_or_array, tuple):
+                    separations, contrasts = input_file_or_array
+                    if (len(contrasts.shape) > 1) & (np.prod(contrasts.shape) > np.max(contrasts.shape)):
+                        raise ValueError('The shape of the provided {0} array is invalid. It must have shape=(n), but it has shape {1}'.format(s, contrasts.shape))
+                    if (len(separations.shape) > 1) & (np.prod(separations.shape) > np.max(separations.shape)):
+                        raise ValueError('The shape of the provided separation array is invalid. It must have shape=(n), but it has shape {0}'.format(separations.shape))
+                    contrasts, separations = contrasts.ravel(), separations.ravel()
+                    if len(contrasts) != len(separations):
+                        raise ValueError('The shapes of the provided (separations, {0}s) are not consistent. The former has {1} elements, while the latter has {2}'.format(s, len(contrasts), len(separations)))
+                    header = fits.Header()
+            else:
+                try:
+                    data = fits.getdata(input_file_or_array)
+                    contrasts, separations = data[:, 1].ravel(), data[:, 0].ravel()
                     header = fits.getheader(input_file_or_array)
                 except Exception as e:
                     msg = f"""The input does not appear to be a valid .fits file. Exiting with the following error: 
@@ -9190,43 +9843,68 @@ class DetectionMap(object):
             contrasts = DetectionMap._polish_2d_map(contrasts)
             separations = np.zeros_like(contrasts)
         else:
-            raise ValueError('File type must be either "contrast_separation" or "contrast_map"!')
+            raise ValueError(error_msg)
 
-        if self.data_unit == 'flux':
-            contrasts = np.where((contrasts > 0) & (contrasts < 1), contrasts, np.nan)
-            contrasts = contrasts * self.rescale_flux
-            if self.minimum_contrast is not None:
-                contrasts = np.where(contrasts < self.minimum_contrast, self.minimum_contrast, contrasts)
-            contrasts_mag = -2.5*np.log10(contrasts)
+        if file_type in ['contrast_separation', 'separation_contrast', 'contrast_map']:
+            if self.data_unit == 'flux':
+                contrasts = np.where((contrasts > 0) & (contrasts < 1), contrasts, np.nan)
+                contrasts = contrasts * self.rescale_flux
+                if self.minimum_contrast is not None:
+                    contrasts = np.where(contrasts < self.minimum_contrast, self.minimum_contrast, contrasts)
+                contrasts_mag = -2.5*np.log10(contrasts)
+            else:
+                contrasts = np.where(contrasts>0, contrasts, np.nan)
+                contrasts_mag = contrasts - 2.5*np.log10(self.rescale_flux)
+                contrasts = 10**(-0.4*contrasts) * self.rescale_flux
+                if self.minimum_contrast is not None:
+                    contrasts = np.where(contrasts < self.minimum_contrast, self.minimum_contrast, contrasts)
+
+            contrasts_mag = np.round(contrasts_mag, 2)
+            if file_type != 'contrast_map':
+                o = np.argsort(separations)
+                separations = separations[o]
+                contrasts = contrasts[o]
+                contrasts_mag = contrasts_mag[o]
         else:
-            contrasts = np.where(contrasts>0, contrasts, np.nan)
-            contrasts = 10**(-0.4*contrasts) * self.rescale_flux
-            if self.minimum_contrast is not None:
-                contrasts = np.where(contrasts < self.minimum_contrast, self.minimum_contrast, contrasts)
-            contrasts_mag = contrasts-2.5*np.log10(self.rescale_flux)
+            if self.data_unit == 'flux':
+                raise ValueError('The input type "file_type"="{0}" does not currently support flux units. Use magnitudes instead.'.format(file_type))
+            else:
+                contrasts_mag = 0
 
-        contrasts_mag = np.round(contrasts_mag, 2)
+            o = np.argsort(separations)
+            separations = separations[o]
+            contrasts = contrasts[o]           
 
         return separations, contrasts, contrasts_mag, header
 
-    def _mask_contrast_map(self, radius):
-        
+    def _mask_contrast_map(self, radius, map_type='mag'):
+
+        if map_type == 'mag':
+            if 'mags'in self.file_type: 
+                input_data = self.mag_limits_app
+            else:
+                input_data = self.contrasts_mag
+        elif map_type == 'contrast':
+            input_data = self.contrasts
+        else:
+            raise ValueError("'map_type' should be either 'mag' or 'contrast'.")
+
         if radius is None:
-            return self.contrasts_mag
+            return self.separations, input_data
         elif radius < 0.01:
-            return self.contrasts_mag
+            return self.separations, input_data
 
         if self.file_type == 'contrast_map':
-            n_dim = len(self.contrasts_mag.shape)
+            n_dim = len(input_data.shape)
             if n_dim == 2:
-                len0, len1 = self.contrasts_mag.shape
+                len0, len1 = input_data.shape
             else:
-                __, len0, len1 = self.contrasts_mag.shape
-                
+                __, len0, len1 = input_data.shape
+
             center0, center1 = int(len0/2), int(len1/2)
             radius_px2 = (radius/self.platescale)**2
 
-            cm = copy.deepcopy(self.contrasts_mag)
+            cm = copy.deepcopy(input_data)
 
             f = lambda x, y: ((y-center1)**2+(x-center0)**2) < radius_px2
             x_arr = np.arange(len0)
@@ -9237,13 +9915,12 @@ class DetectionMap(object):
                 cm[index] = np.nan
             elif n_dim == 3:
                 cm[:, index] = np.nan
+            new_sep = self.separations
         else:
-            cm = copy.deepcopy(self.contrasts_mag)
-            w, = np.where(self.separations < radius/1000)
-            cm[w] = np.nan
+            new_sep, cm = DetectionMap._trim_contrast_curve_1D(self.separations, input_data, radius, map_type)
 
-        return cm
-
+        return new_sep, cm
+    
     def _get_mask_size_from_header(self):
 
         mask_sizes_sphere = {'N_ALC_YJH_S': 92.5, 'N_ALC_YJH_L': 120.,
@@ -9276,7 +9953,6 @@ class DetectionMap(object):
                 pass
 
         return size, found
-
                     
     @staticmethod
     def _fill_array_like(x, array):
@@ -9398,7 +10074,7 @@ class DetectionMap(object):
                                  extrapolate=False, lower_mass_limit=5e-5,
                                  lower_age_limit=None, contourf_options=None,
                                  contour_options=None,
-                                 include_teff=False,
+                                 include_teff=False, mask_radius=0,
                                  **kwargs
                                 ):
 
@@ -9408,7 +10084,9 @@ class DetectionMap(object):
             Input:
             - model: string, required. Any valid model for madys.
             - lxunit: string, optional. Unit of the separation array. Possible values: 'as', 'mas', 'au'. Default: 'as'.
-            - age_sampling: string, optional. How to sample on age. Valid choices: 'uniform', 'log_uniform'. Default: 'uniform'.
+            - age_sampling: string, optional. How to sample on age. Valid choices: 'uniform', 'log_uniform', 'gaussian_1s', 'gaussian_2s'. Default: 'uniform'.
+              If 'gaussian_1s', the interval defined by [age-age_error, age+age_error] or [age_min, age_max] is assumed to correspond to [age-1sigma, age+1sigma].
+              If 'gaussian_1s', the interval defined by [age-age_error, age+age_error] or [age_min, age_max] is assumed to correspond to [age-2sigma, age+2sigma].
             - extrapolate_upper_mass: bool, optional. If True, it extends the DPM vertically in case the largest mass range 
               covered by the model is smaller than age_max. This corresponds to fixing the flux level to the maximum covered
               by the isochrone, which is almost always a conservative assumption. Default: True.
@@ -9425,13 +10103,16 @@ class DetectionMap(object):
             - extrapolate: bool, optional. If True, it extrapolates the model in nan-filled regions to span the entire dynamical range required for the computation.
               Default: False.
             - lower_mass_limit: NoneType or float, optional. Minimum mass for which the extrapolation (if set) is computed. Default: 5e-5.
-              See documentation of IsochroneGrid.expand_isochrones() for additional details.
             - lower_age_limit: NoneType or float, optional. Minimum age for which the extrapolation (if set) is computed. Default: None (=no limit).
-              See documentation of IsochroneGrid.expand_isochrones() for additional details.
             - contourf_options: NoneType or dict, optional. Optional parameters to be passed to plt.contourf() (see documentation of that function for details).
               In addition to this, two keywords named 'colorbar' and 'serif_font' can be used to specify if the colorbar is to be shown (default: True) and if the figure fonts and fontsizes should be optimized (default: True).
             - contour_options: NoneType or dict, optional. Optional parameters to be passed to plt.contour() (see documentation of that function for details).
             - include_teff: bool, optional. If True, it computes not just (mass, sma) DPMs but also (Teff, sma) DPMs. Default: False.
+            - mask_radius: int or float or NoneType, optional. Coronagraphic mask radius (mas). Possible values are:
+                - None: no mask is used;
+                - 0: the program tries to guess the appropriate mask radius. If not found, no mask is used.
+                - any value > 0: used as a custom mask radius.
+              Default value: 0.
             - kwargs: any other named keyword usable by the class IsochroneGrid().
             Output:
             - output: dict. A dictionary with the following keys:
@@ -9451,16 +10132,29 @@ class DetectionMap(object):
             dist = obj.dpc[0]
         except (TypeError, IndexError):
             dist = float(obj.dpc)
-        
 
-        if self.file_type == 'contrast_map':
-            sep, contrast_curve = self.collapse_2D_map_to_1D(self.contrasts)
-        else:
-            sep = self.separations
-            contrast_curve = self.contrasts
+        custom_mask = True
+        if mask_radius is not None:
+            if mask_radius < 0.01: 
+                auto_mask, use_mask = self._get_mask_size_from_header()
+                if use_mask:
+                    mask_radius = auto_mask
+                    custom_mask = False
+                elif self.input_type == 'file':
+                    print('Warning: the current mask was not recognized. Using mask_radius = 0 mas. If you want to use a mask, manually set mask_radius to a value > 0.')
+        else: mask_radius = 0 
             
-        if len(contrast_curve.shape) == 1:
-            contrast_curve = contrast_curve.reshape((1,) +contrast_curve.shape)
+        if self.file_type == 'contrast_map':
+            sep, input_curve = self.collapse_2D_map_to_1D(self.contrasts)
+        elif self.file_type in ['appmags_separation', 'separation_appmags']:
+            sep, input_curve = self.separations, self.mag_limits
+        else:
+            sep, input_curve = self.separations, self.contrasts
+
+        sep, input_curve = DetectionMap._trim_contrast_curve_1D(sep, input_curve, mask_radius, 'contrast')
+
+        if len(input_curve.shape) == 1:
+            input_curve = input_curve.reshape((1,) +input_curve.shape)
             
         if lxunit == 'au': 
             sep = sep/dist
@@ -9486,13 +10180,17 @@ class DetectionMap(object):
             age_min, age_max = p['age_min'], p['age_max']
         else:
             age_min, age_max = p['age'] - p['age_error'], p['age'] + p['age_error']
+
         if age_sampling == 'uniform':
             age_range = np.linspace(age_min, age_max, n_ages)
         elif age_sampling == 'log_uniform':
             age_range = np.logspace(np.log10(age_min), np.log10(age_max), n_ages)
+        elif age_sampling == 'gaussian_1s':
+            age_range = _sample_asymmetric_gaussian(p['age'], p['age'] - age_min, age_max - p['age'], 12)
+        elif age_sampling == 'gaussian_2s':
+            age_range = _sample_asymmetric_gaussian(p['age'], (p['age'] - age_min)/2, (age_max - p['age'])/2, 12)
         else:
-            raise ValueError('Unricognized value for "age_sampling". Please select one between "uniform" and "log_uniform".')
-
+            raise ValueError('Unricognized value for "age_sampling". Please select one between "uniform", "log_uniform", "gaussian_1s", "gaussian_2s".')
 
         if include_teff:
             if isinstance(p['band'], list):
@@ -9504,6 +10202,13 @@ class DetectionMap(object):
                 filters = p['band']
             else:
                 filters = [p['band']]
+                
+        model_filters = ModelHandler._get_model_filters(model)
+        for filt in filters:
+            if filt == 'logT':
+                continue
+            if filt not in model_filters:
+                raise KeyError(f'The required filter {filt} is not available for the model {model}. Please select an available filter or change model.')
 
         iso = IsochroneGrid(model, filters, mass_range=obj.M2*(M_jup/M_sun).value,
                             age_range=age_range,
@@ -9517,11 +10222,12 @@ class DetectionMap(object):
             iso.data = iso.data[:, :, ~i_teff]
             iso.filters = iso.filters[~i_teff]
             
-        star_phot = self.star_abs_phot
-        try:
-            len(star_phot)
-        except (TypeError, IndexError):
-            star_phot = [self.star_abs_phot]
+        if self.file_type not in ['appmags_separation', 'separation_appmags']:
+            star_phot = self.star_abs_phot
+            try:
+                len(star_phot)
+            except (TypeError, IndexError):
+                star_phot = [self.star_abs_phot]
             
         start = time.time()
             
@@ -9529,32 +10235,52 @@ class DetectionMap(object):
             
         for i, b in enumerate(iso.filters):
             
-            ylim = contrast_curve[i]
+            ylim = input_curve[i]
             xlim = copy.deepcopy(sep)
             w, = np.where((xlim > 0) & (np.isnan(ylim) == False))
             xlim, ylim = xlim[w], ylim[w]
 
             i_band_dict = {}
         
-            map_contrast = 10**(-0.4*(iso.data[:, :, i] - star_phot[i]))
+            if 'appmags' in self.file_type:
+                map_absmag = iso.data[:, :, i]
+                input_map_array = map_absmag
+                max_mag = np.nanmax(map_absmag)
+                min_mag = np.nanmin(map_absmag)
 
-            max_contrast = np.nanmax(ylim)
-            min_contrast = np.nanmin(ylim)
+                # absolute magnitudes at the simulated separations
+                rlim = np.interp(obj.rho[0], xlim, ylim, right=np.nan, left=np.nan)
 
-            # contrasts at the simulated separations
-            rlim = np.interp(obj.rho[0], xlim, ylim, right=np.nan, left=np.nan)
+                min_sma = np.min(xlim)
+                max_sma = np.max(xlim)
 
-            min_sma = np.min(xlim)
-            max_sma = np.max(xlim)
+                rho_mins = np.min(obj.rho[0], axis=1)
+                rho_maxs = np.max(obj.rho[0], axis=1)
+                ff_new = (rho_mins < min_sma) & (rho_maxs > max_sma)
 
-            rho_mins = np.min(obj.rho[0], axis=1)
-            rho_maxs = np.max(obj.rho[0], axis=1)
-            ff_new = (rho_mins < min_sma) & (rho_maxs > max_sma)
+                is_contrast_in_range = map_absmag < max_mag
+                is_contrast_nan = np.isnan(map_absmag)
+                flattened_index = rlim[:, None, :] > map_absmag[None, is_contrast_in_range, None] #(n_sma, no_valid[mass x age], n_orb)
+                
+            else:
+                map_contrast = 10**(-0.4*(iso.data[:, :, i] - star_phot[i]))
+                input_map_array = map_contrast
+                max_contrast = np.nanmax(ylim)
+                min_contrast = np.nanmin(ylim)
 
-            is_contrast_in_range = map_contrast > min_contrast
-            is_contrast_nan = np.isnan(map_contrast)
+                # contrasts at the simulated separations
+                rlim = np.interp(obj.rho[0], xlim, ylim, right=np.nan, left=np.nan)
 
-            flattened_index = rlim[:, None, :] < map_contrast[None, is_contrast_in_range, None] #(n_sma, no_valid[mass x age], n_orb)
+                min_sma = np.min(xlim)
+                max_sma = np.max(xlim)
+
+                rho_mins = np.min(obj.rho[0], axis=1)
+                rho_maxs = np.max(obj.rho[0], axis=1)
+                ff_new = (rho_mins < min_sma) & (rho_maxs > max_sma)
+
+                is_contrast_in_range = map_contrast > min_contrast
+                is_contrast_nan = np.isnan(map_contrast)
+                flattened_index = rlim[:, None, :] < map_contrast[None, is_contrast_in_range, None] #(n_sma, no_valid[mass x age], n_orb)
 
             index = np.zeros((obj.x_nsteps, obj.y_nsteps, n_ages, obj.norb), dtype=bool) #(n_sma, n_masses, n_ages, 1000)
 
@@ -9617,7 +10343,7 @@ class DetectionMap(object):
             if verbose is True: 
                 print(obj.ID[0], "time elapsed - {:0>2}:{:0>2}:{:05.2f}".format(int(hours),int(minutes),seconds))
 
-            model_undefined = np.tile(np.isnan(map_contrast[:, int(n_ages/2)]), len(obj.sma)).reshape(len(obj.sma), len(obj.M2))
+            model_undefined = np.tile(np.isnan(input_map_array[:, int(n_ages/2)]), len(obj.sma)).reshape(len(obj.sma), len(obj.M2))
             
             outputs = {}
             outputs['mass_dpm'] = det_prob
@@ -9663,7 +10389,7 @@ class DetectionMap(object):
                               extrapolate=False, lower_mass_limit=5e-5,
                               lower_age_limit=None, contourf_options=None,
                               contour_options=None,
-                              include_teff=False,
+                              include_teff=False, mask_radius=0,
                               **kwargs
                              ):
 
@@ -9676,7 +10402,7 @@ class DetectionMap(object):
                                              extrapolate=extrapolate, lower_mass_limit=lower_mass_limit,
                                              lower_age_limit=lower_age_limit, contourf_options=contourf_options,
                                              contour_options=contour_options,
-                                             include_teff=include_teff,
+                                             include_teff=include_teff, mask_radius=mask_radius,
                                              **kwargs
                                             )
 
@@ -9797,15 +10523,21 @@ class DetectionMap(object):
             star_abs_phot = self.star_abs_phot
             star_abs_phot_err = self.star_abs_phot_err
             mag_limits_err = self.mag_limits_err
-            contrasts = self.contrasts
-            contrasts_mag = self.contrasts_mag
+            if 'mags' in self.file_type:
+                mag_limits_app = self.mag_limits_app
+            else:
+                contrasts = self.contrasts
+                contrasts_mag = self.contrasts_mag
         else:
             bands = [self.stellar_parameters['band']]
-            star_abs_phot = [self.star_abs_phot]
-            star_abs_phot_err = [self.star_abs_phot_err]
             mag_limits_err = [self.mag_limits_err]
-            contrasts = [self.contrasts]
-            contrasts_mag = [self.contrasts_mag]
+            if 'mags' in self.file_type:
+                mag_limits_app = [self.mag_limits_app]
+            else:
+                contrasts = [self.contrasts]
+                contrasts_mag = [self.contrasts_mag]
+                star_abs_phot = [self.star_abs_phot]
+                star_abs_phot_err = [self.star_abs_phot_err]
 
 
         all_res, all_bands_dict = [], {}
@@ -9813,16 +10545,19 @@ class DetectionMap(object):
             i_band_dict = {}
             self_i = copy.deepcopy(self)
             self_i.band = b
-            self_i.star_abs_phot = star_abs_phot[i]
-            self_i.star_abs_phot_err = star_abs_phot_err[i]
             self_i.mag_limits_err = mag_limits_err[i]
-            self_i.contrasts = contrasts[i]
-            self_i.contrasts_mag = contrasts_mag[i]
+            if 'mags' in self.file_type:
+                self_i.mag_limits_app = mag_limits_app[i]
+            else:
+                self_i.contrasts = contrasts[i]
+                self_i.contrasts_mag = contrasts_mag[i]
+                self_i.star_abs_phot = star_abs_phot[i]
+                self_i.star_abs_phot_err = star_abs_phot_err[i]
 
-            res, custom_mask, mask_radius, age_fit_type, n_dim, error_msg = self_i._compute_physical_limits_core(model_version,
-                                                                                                                 quantities,
-                                                                                                                 mask_radius=mask_radius,
-                                                                                                                 **kwargs)
+            res, custom_mask, mask_radius, age_fit_type, n_dim, error_msg, new_sep = self_i._compute_physical_limits_core(model_version,
+                                                                                                                          quantities,
+                                                                                                                          mask_radius=mask_radius,
+                                                                                                                          **kwargs)
 
             if self.file_type == 'contrast_map':
 
@@ -9853,7 +10588,7 @@ class DetectionMap(object):
                     i_band_dict['Teff_map_1D_max'] = array_1D_T_max
 
             else:
-                sep = self.separations
+                sep = new_sep
                 i_band_dict['separation'] = sep
                 if include_mass:
                     i_band_dict['mass_map_1D'] = res['mass']
@@ -9892,6 +10627,8 @@ class DetectionMap(object):
             output_file = to_file
 
         if (output_file is not None):
+            
+            input_file_type = 'apparent magnitude' if 'mags' in self.file_type else 'contrast'
 
             for q, q_unit in zip(['mass', 'Teff'], ['M_J', 'K']):
                 if q not in quantities:
@@ -9907,26 +10644,26 @@ class DetectionMap(object):
                 elif age_fit_type == 2:
                     age_header = 'age = {0:.2f} Myr ({1:.2f} Myr, {2:.2f} Myr)'.format(self.stellar_parameters['age'], self.stellar_parameters['age_min'], self.stellar_parameters['age_max'])
 
-                madys_header = """This file is a {0} contrast curve [{1}].
+                madys_header = """This file stores {0} detection limits [{1}].
                 Generated using MADYS {2} on {3}.
                 Individual {0} maps related to each filter were created.
                 The first axis corresponds to the filter axis; 
                 the second axis has three elements, corresponding to ({0}, {0}_min, {0}_max).
                 the four arrays represent ({0}, {0}_min, {0}_max) and separation [arcsec].
-                Photometric filter of the input contrast curve: {4}.
-                Isochrone grids used for the conversion: {5}.
-                Stellar parameters: parallax = {6:.2f}+/-{7:.2f} mas, {8},
-                ebv = {9:.2f}+/-{10:.2f} mag.
-                {11}""".format(q, q_unit, MADYS_VERSION, 
-                                                  time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
-                                                  self.stellar_parameters['band'], model_version,
-                                                  self.stellar_parameters['parallax'],
-                                                  self.stellar_parameters['parallax_error'],
-                                                  age_header,
-                                                  self.stellar_parameters['ebv'],
-                                                  self.stellar_parameters['ebv_error'],
-                                                  mask_header
-                                                  )
+                Photometric filter of the input {4} curve: {5}.
+                Isochrone grids used for the conversion: {6}.
+                Stellar parameters: parallax = {7:.2f}+/-{8:.2f} mas, {9},
+                ebv = {10:.2f}+/-{11:.2f} mag.
+                {12}""".format(q, q_unit, MADYS_VERSION, 
+                               time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
+                               input_file_type, self.stellar_parameters['band'], model_version,
+                               self.stellar_parameters['parallax'],
+                               self.stellar_parameters['parallax_error'],
+                               age_header,
+                               self.stellar_parameters['ebv'],
+                               self.stellar_parameters['ebv_error'],
+                               mask_header
+                               )
 
                 n_filters = len(bands)
 
@@ -9989,6 +10726,7 @@ class DetectionMap(object):
 
         include_mass = True if 'mass' in quantities else False
         include_teff = True if 'Teff' in quantities else False
+        is_input_contrast = False if 'mags' in self.file_type else True
 
         custom_mask = True
         if mask_radius is not None:
@@ -9997,13 +10735,13 @@ class DetectionMap(object):
                 if use_mask:
                     mask_radius = auto_mask
                     custom_mask = False
-                else:
+                elif self.input_type == 'file':
                     print('Warning: the current mask was not recognized. Using mask_radius = 0 mas. If you want to use a mask, manually set mask_radius to a value > 0.')
         else: mask_radius = 0 
 
-        contrasts_mag = self._mask_contrast_map(mask_radius)
+        separation_array, input_data_mag = self._mask_contrast_map(mask_radius)
 
-        n_dim = len(contrasts_mag.shape)
+        n_dim = len(input_data_mag.shape)
         if n_dim>3:
             raise ValueError("The no. of dimensions of this dataset is {0} > 3. Are you sure about input file?".format(n_dim))
 
@@ -10034,20 +10772,20 @@ class DetectionMap(object):
                     print('Input parameter {0} is not supported by model {1} and was not used.'.format(kw,model_version))
 
 
-        kwargs['mass_range'] = IsochroneGrid._get_mass_range([1e-6,1e+6], model_version, dtype='mass', **kwargs)
+        kwargs['mass_range'] = IsochroneGrid._get_mass_range([1e-6, 1e+6], model_version, dtype='mass', **kwargs)
         m_unit = kwargs['m_unit'] if 'm_unit' in kwargs else 'm_jup'
         n_try = kwargs['n_try'] if 'n_try' in kwargs else 100
 
         phot, phot_err = self.mag_limits, self.mag_limits_err
         app_phot, app_phot_err = self.mag_limits_app, self.mag_limits_app_err
-        star_app_phot, star_app_phot_err = self.stellar_parameters['app_mag'], self.stellar_parameters['app_mag_error']
+        star_app_phot, star_app_phot_err = self.stellar_parameters.get('app_mag', np.nan), self.stellar_parameters.get('app_mag_error', np.nan)
         par, par_err, ebv, ebv_err = self.stellar_parameters['parallax'], self.stellar_parameters['parallax_error'], \
         self.stellar_parameters['ebv'], self.stellar_parameters['ebv_error']
 
         if self.file_type == 'contrast_map':
-            used_contrasts_mag = np.unique(contrasts_mag)
+            used_input_data_mag = np.unique(input_data_mag)
         else:
-            used_contrasts_mag = contrasts_mag
+            used_input_data_mag = input_data_mag
 
         if 'age_error' in self.stellar_parameters.keys():
             age_fit_type = 1
@@ -10091,16 +10829,20 @@ class DetectionMap(object):
 
         iso_mass_log = np.log10(iso_mass)
         l = iso_data.shape
-        n_masses, n_ages, n_points = l[0], l[1], len(used_contrasts_mag)
+        n_masses, n_ages, n_points = l[0], l[1], len(used_input_data_mag)
 
         error_msg = []
 
         if age_fit_type == 1:
 
             altered_mag_limits = np.zeros([n_points,n_try])
-            for j in range(n_try):
-                star_abs_phot = SampleObject.app_to_abs_mag(star_app_phot,random_par[j],ebv=random_ebv[j],filters=[self.band])
-                altered_mag_limits[:,j] = used_contrasts_mag + star_abs_phot
+            if is_input_contrast:
+                for j in range(n_try):
+                    star_abs_phot = SampleObject.app_to_abs_mag(star_app_phot,random_par[j],ebv=random_ebv[j],filters=[self.band])
+                    altered_mag_limits[:,j] = used_input_data_mag + star_abs_phot
+            else:
+                for j in range(n_try):
+                    altered_mag_limits[:,j] = SampleObject.app_to_abs_mag(used_input_data_mag, random_par[j], ebv=random_ebv[j], filters=[self.band])
             mag_limits_err = self.mag_limits_err
 
             with warnings.catch_warnings():
@@ -10162,9 +10904,14 @@ class DetectionMap(object):
         elif age_fit_type == 2:
 
             altered_mag_limits = np.zeros([n_points,n_try])
-            for j in range(n_try):
-                star_abs_phot = SampleObject.app_to_abs_mag(star_app_phot,random_par[j],ebv=random_ebv[j],filters=[self.band])
-                altered_mag_limits[:,j] = used_contrasts_mag + star_abs_phot
+            if is_input_contrast:
+                for j in range(n_try):
+                    star_abs_phot = SampleObject.app_to_abs_mag(star_app_phot,random_par[j],ebv=random_ebv[j],filters=[self.band])
+                    altered_mag_limits[:,j] = used_input_data_mag + star_abs_phot
+            else:
+                for j in range(n_try):
+                    altered_mag_limits[:,j] = SampleObject.app_to_abs_mag(used_input_data_mag, random_par[j], ebv=random_ebv[j], filters=[self.band])
+            
             mag_limits_err = self.mag_limits_err
 
             with warnings.catch_warnings():
@@ -10225,7 +10972,7 @@ class DetectionMap(object):
                 if include_teff:
                     reshuffled_teff = reshuffled_teff.reshape([n_random_try, n_random_try, n_points])
                     log_T_fit = reshuffled_teff[i_age, i_age, :].ravel()
-                    T_perc = np.nanpercentile(reshuffled_masses, [16, 84], axis = 0)
+                    T_perc = np.nanpercentile(reshuffled_teff, [16, 84], axis = 0)
                     T_fit, T_min, T_max = 10**log_T_fit, 10**np.nanmin(T_perc[0], axis=0), 10**np.nanmax(T_perc[1], axis=0)
                     mask_T = np.isnan(T_max)
                     T_fit[mask_T] = np.nan
@@ -10235,13 +10982,13 @@ class DetectionMap(object):
 
             if self.file_type == 'contrast_map':
                 if include_mass:
-                    m_fit = CurveObject._fill_array_like(contrasts_mag, m_fit)
-                    m_min = CurveObject._fill_array_like(contrasts_mag, m_min)
-                    m_max = CurveObject._fill_array_like(contrasts_mag, m_max)
+                    m_fit = CurveObject._fill_array_like(input_data_mag, m_fit)
+                    m_min = CurveObject._fill_array_like(input_data_mag, m_min)
+                    m_max = CurveObject._fill_array_like(input_data_mag, m_max)
                 if include_teff:
-                    T_fit = CurveObject._fill_array_like(contrasts_mag, T_fit)
-                    T_min = CurveObject._fill_array_like(contrasts_mag, T_min)
-                    T_max = CurveObject._fill_array_like(contrasts_mag, T_max)
+                    T_fit = CurveObject._fill_array_like(input_data_mag, T_fit)
+                    T_min = CurveObject._fill_array_like(input_data_mag, T_min)
+                    T_max = CurveObject._fill_array_like(input_data_mag, T_max)
 
             res = {}
             if include_mass:
@@ -10262,7 +11009,7 @@ class DetectionMap(object):
         if self.verbose:
             print('Execution ended. Elapsed time: '+'{:.0f}'.format(time.perf_counter()-t0)+' s.')
 
-        return res, custom_mask, mask_radius, age_fit_type, n_dim, error_msg  
+        return res, custom_mask, mask_radius, age_fit_type, n_dim, error_msg, separation_array
     
     def visualize_grid_coverage(self, filt, model):
 
@@ -10525,8 +11272,6 @@ class DetectionMap(object):
             if teff_error:
                 raise KeyError('The provided "map_dict" does not contain a Teff map. Please run again compute_completeness_map() with include_teff=True.')
 
-            
-
         if contourf_options is None:
             contourf_options = {}
         if contour_options is None:
@@ -10565,7 +11310,6 @@ class DetectionMap(object):
             plt.rc('text')
             plt.rc('xtick', labelsize='15')
             plt.rc('ytick', labelsize='15')
-
 
         may_save = False
         if ax is None:
@@ -10659,17 +11403,74 @@ class DetectionMap(object):
             raise ValueError('Invalid "dtype" specified: "{0}". Please choose a value between "mass and "Teff".'.format(dtype))
         y = obj.M2 if dtype == 'mass' else obj.Teff
 
+        fig, ax = plt.subplots()
         contours = plt.contour(obj.sma, y, input_map.T*100, levels=levels)
         contour_dict = {}
         for jj, c in enumerate(levels):
             contour_dict[c] = contours.get_paths()[jj].vertices
-        plt.close()
+        plt.close(fig)
 
         return contour_dict
-       
+        
+    @staticmethod
+    def _trim_contrast_curve_1D(separation, contrast, radius, map_type='mag'):
+
+        if radius is None:
+            return separation, contrast
+        elif radius < 0.01:
+            return separation, contrast
+
+        if radius/1000 not in separation:
+            if map_type == 'mag':
+                f_contr = interp1d(separation, contrast)
+                mask_edge_contrast = f_contr(radius/1000)
+            elif map_type == 'contrast':
+                f_contr = interp1d(separation, np.log(contrast))
+                mask_edge_contrast = np.exp(f_contr(radius/1000))
+            else:
+                raise ValueError("'map_type' must be either 'mag' or 'contrast'.")
+
+            contrast2 = np.concatenate(([mask_edge_contrast], contrast))
+            separation2 = np.concatenate(([radius/1000], separation))
+            o = np.argsort(separation2)
+            separation2, contrast2 = separation2[o], contrast2[o]
+        else:
+            separation2 = separation
+        w, = np.where(separation2 < radius/1000)
+        contrast2[w] = np.nan
+
+        return separation2, contrast2
+    
+    @staticmethod
+    def _sample_asymmetric_gaussian(central_value, sigma_minus, sigma_plus, n):
+
+        if central_value < 0:
+            raise ValueError("The central value must be >= 0.")
+        if sigma_minus <= 0 or sigma_plus <= 0:
+            raise ValueError("Both standard deviations must be positive.")
+
+        left_mass = sigma_minus * (0.5 - ndtr(-central_value / sigma_minus))
+        right_mass = sigma_plus * 0.5
+        total_mass = left_mass + right_mass
+
+        q = (np.arange(n) + 0.5) / n
+
+        values = np.empty(n)
+
+        left = q < left_mass / total_mass
+        prob_left = (ndtr(-central_value / sigma_minus) + q[left] * total_mass / sigma_minus)
+        values[left] = central_value + sigma_minus * ndtri(prob_left)
+
+        right = ~left
+
+        prob_right = (0.5 + (q[right] * total_mass - left_mass) / sigma_plus)
+        values[right] = central_value + sigma_plus * ndtri(prob_right)
+
+        return values
+    
         
         
-ModelHandler.setup(check_updates=False)
+ModelHandler._setup(check_updates=False)
 ModelHandler._load_local_models()
 ModelHandler._load_filters()
 logo = make_logo()
