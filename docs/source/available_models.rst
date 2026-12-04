@@ -33,44 +33,49 @@ Many of these tasks are accomplished through the function :py:func:`ModelHandler
 
    ModelHandler.available('full_model_list')
 
-Calling the same function with argument equal to a valid model suite or version will return -- if at least one grid is locally available -- a detailed verbose description of the model itself, including literature references, customizable parameters, age and mass ranges, taxonomical information and the list of surveys currently featured in the model itself. The range of age, mass and parameters is dynamically adjusted based on the files present in the working path of MADYS, giving precise information on what is actually available for use in MADYS. 
+Calling the same function with argument equal to a valid model suite or version will return -- if at least one grid is locally available -- a detailed verbose description of the model itself, including literature references, customizable parameters, age and mass ranges, taxonomical information and the list of surveys currently featured in the model itself. The range of age, mass and parameters is dynamically adjusted based on the files present in the working path of MADYS, giving precise information on what is actually available for use in MADYS. Additionally, you can set the optional keyword ``show_filters`` to True to return the list of filters supported by the model.
 
 .. code-block:: python
 
-   ModelHandler.available('mist')
+   ModelHandler.available('sonora-flame-skimmer', show_filters=True)
 
-  
-  # isochrone model: MIST (v1.2)
-  # MESA revision number = 7503
-  # Basic references: Dotter, ApJS, 222, 8 (2016) + Choi et al., ApJ 823, 102 (2016)
-  # Solar mixture: Y = 0.2703, Z = 0.0142
-  # Photometric systems: 
-  # 2mass, bessell, gaia, hipparcos, hr, kepler, sdss, tess, tycho, wise
-  # Mass range (M_sun): [0.1, 149.5237]
-  # Age range (Myr): [0.1, 19952.6]
-  # Available metallicities: [-4.0,-3.5,-3.0,-2.5,-2.0,-1.75,-1.5,-1.25,-1.0,-0.75,-0.5,-0.25,0.0,0.25,0.5]
-  # Available rotational velocities: [0.0,0.4]
+  # isochrone model: Sonora Flame-Skimmer
+  # Basic references: Mang et al., ApJ, 1008, 254 (2026)
+  # Cloud-free models, reaching effective temperatures down to 50 K.
+  # Available both chemical equilibrium and disequilibrium grids.
+  # Evolutionary models using disequilibrium assume log(Kzz)=7,
+  # as the photometry is not significantly impacted by chemistry
+  # atmospheric boundary conditions.
+  # Solar mixture: Y = 0.275, Z = 0.01
+  # Mass range (M_sun): [0.0001, 0.0800]
+  # Age range (Myr): [0.1, 10000.0]
+  # Available photometric systems: 
+  # 2mass, hr, jwst_miri, jwst_nircam, keck_nirc2, mko, naco, roman_cgi, roman_wfi, sdss, sphere, spitzer, ukirt, wise
+  # List of filters: H, IRAC1, IRAC2, IRAC3, IRAC4, J, K, Keck_H, Keck_J, Keck_K, Keck_Kp, Keck_Ks, Keck_Lp, Keck_Ms, MIRI_c_F1065C, MIRI_c_F1140C, MIRI_c_F1550C, MIRI_c_F2300C, MIRI_p_F1000W, MIRI_p_F1130W, MIRI_p_F1280W, MIRI_p_F1500W, MIRI_p_F1800W, MIRI_p_F2100W, MIRI_p_F2550W, MIRI_p_F560W, MIRI_p_F770W, MKO_H, MKO_J, MKO_K, MKO_Lp, MKO_Mp, NACO_H, NACO_J, NACO_K, NACO_L, NACO_M, NIRCAM_p_F070W, NIRCAM_p_F090W, NIRCAM_p_F115W, NIRCAM_p_F140M, NIRCAM_p_F150W, NIRCAM_p_F150W2, NIRCAM_p_F162M, NIRCAM_p_F164N, NIRCAM_p_F182M, NIRCAM_p_F187N, NIRCAM_p_F200W, NIRCAM_p_F210M, NIRCAM_p_F212N, NIRCAM_p_F250M, NIRCAM_p_F277W, NIRCAM_p_F300M, NIRCAM_p_F322W2, NIRCAM_p_F323N, NIRCAM_p_F335M, NIRCAM_p_F356W, NIRCAM_p_F360M, NIRCAM_p_F405N, NIRCAM_p_F410M, NIRCAM_p_F430M, NIRCAM_p_F444W, NIRCAM_p_F460M, NIRCAM_p_F466N, NIRCAM_p_F470N, NIRCAM_p_F480M, Roman_CGI_1A, Roman_CGI_1B, Roman_CGI_1C, Roman_CGI_1F, Roman_CGI_2A, Roman_CGI_2B, Roman_CGI_2C, Roman_CGI_2F, Roman_CGI_3A, Roman_CGI_3B, Roman_CGI_3C, Roman_CGI_3D, Roman_CGI_3E, Roman_CGI_3F, Roman_CGI_3G, Roman_CGI_4A, Roman_CGI_4B, Roman_CGI_4C, Roman_CGI_4F, Roman_WFI_F062, Roman_WFI_F087, Roman_WFI_F106, Roman_WFI_F129, Roman_WFI_F146, Roman_WFI_F158, Roman_WFI_F184, Roman_WFI_F213, SDSS_g, SDSS_i, SDSS_r, SDSS_z, SPH_H, SPH_H2, SPH_H3, SPH_J, SPH_J2, SPH_J3, SPH_K, SPH_K1, SPH_K2, SPH_Y, UKIDSS_h, UKIDSS_j, UKIDSS_k, UKIDSS_y, UKIDSS_z, W1, W2, W3, W4
+  # Available metallicities: [-1.0,-0.5,0.0,0.5,1.0,1.5,2.0]
   # Available alpha enhancements: [0.0]
-  # Available magnetic field strengths: [0]
+  # Available rotational velocities: [0.0]
   # Available spot fractions: [0.0]
-  # Available helium contents: [0.2703]
-  # Model family: mist
-  # Model suite: mist
-  # Call it as: 'mist'
+  # Available magnetic field strengths: [0]
+  # Available helium fractions: [0.275]
+  # Available C/O ratios: [0.5,1.0,1.5,2.5]
+  # Model family: Sonora
+  # Model suite: sonora-flame-skimmer
+  # Call it as: 'sonora-flame-skimmer-ceq'/ 'sonora-flame-skimmer-neq'
 
-If the function is called with no argument, all verbose information about all locally available model suites will be printed at once.
+If the function is called with no argument, all verbose information about all the model suites available on the local PC will be printed at once.
 
 
 Usage
 ------------
-Whenever a model is required as input of a MADYS function, the user should intend it as a model version. The parameters uniquely specifying the model grid to be internally employed by the program must be supplied, if needed, by means of optional keywords named ``feh``, ``afe``, ``he``, ``v_vcrit``, ``fspot``, and ``B``.
+Whenever a model is required as input of a MADYS function, the user should intend it as a model version. The parameters uniquely specifying the model grid to be internally employed by the program must be supplied, if needed, by means of optional keywords named ``feh`` ([Fe/H]~[M/H]), ``afe`` ([A/Fe]), ``he`` (helium fraction), ``v_vcrit`` (rotational velocity), ``fspot`` (fraction of the stellar surface covered by starspots), ``B`` (magnetic field) and ``co`` (C/O ratio).
 
 Model grids constitute the input of just one function, :py:func:`ModelHandler.download_model`; additionally, they can be accepted as input of :py:func:`ModelHandler.available`.
 
 
 Download models
 ------------
-A user can in any moment download a model grid through the following function:
+A user can download a model grid through the following function:
 
 .. code-block:: python
 
