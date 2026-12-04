@@ -10,14 +10,15 @@ This repository hosts the code of `MADYS`: the Manifold Age Determination for Yo
 
 Harmonising the heterogeneity of publicly-available isochrone grids, the tool allows to choose amongst several models, many of which with customisable astrophysical parameters. Particular attention has been dedicated to the categorization of these models, labeled through a four-level taxonomical classification.
 
-At the moment of writing, MADYS includes 21 models, 153 isochrone grids, and more then 250 photometric filters (a thorough description of each of them is provided). However, despite our efforts, the model list is far from being complete. If you wish a new model to be included in a new version of `MADYS`, or a new set of photometric filters to be added to the current list, feel free to get in contact with us.
+At the moment of writing, MADYS includes 24 models, 222 isochrone grids, and about 300 photometric filters (a thorough description of each of them is provided). However, despite our efforts, the model list is far from being complete. If you wish a new model to be included in a new version of `MADYS`, or a new set of photometric filters to be added to the current list, feel free to get in contact with us.
 
-Six classes are defined to handle a large variety of possible applications, spanning from the characterization of directly-imaged planets to the study of stellar associations. Notably, large direct imaging survey will benefit from `MADYS`' capability to compute planetary masses corresponding to detection limits of direct imaging observations.
+Six classes are defined to handle a large variety of possible applications, spanning from the characterization of directly-imaged planets to the study of stellar associations. Notably, large direct imaging surveys (including those with the JWST and, in the future, Roman and the ELT) will benefit from `MADYS`' capability to compute planetary masses corresponding to detection limits of direct imaging observations.
 
-Finally, several dedicated plotting functions are included to allow a visual perception of the numerical output.
+Finally, several dedicated plotting functions are included to allow a visual perception of the numerical outputs.
 
 Latest news:
 ------------
+Dec 04, 2026 - Version v2.2.0 published! Significantly expanded the capabilities of the DetectionMap class; added models Sonora Red-Diamondback (Davis+25) and Sonora Flame-Skimmer (Mang+26).
 
 Feb 27, 2026 - Version v2.1.1 published! Fixed minor bugs introduced in v2.1.0.
 
@@ -53,9 +54,7 @@ Catalog queries are mediated by the [TAP Gaia Query](https://github.com/mfouesne
 ```sh
 pip install git+https://github.com/mfouesneau/tap
 ```
-Please make sure you use the command above, as just using `pip install tap` will download **a different**, although homonymous, package.
-If not installed on your machine, the `git` command can be installed following [this guide](https://github.com/git-guides/install-git).
-
+Please make sure you use the command above, as just using `pip install tap` will download **a different**, although eponymous, package. 
 
 Note that TAP Gaia Query might require the installation of [lxml](https://lxml.de/) (v4.6.3).
 
@@ -70,21 +69,9 @@ Note that, when using for the first time an extinction map, `MADYS` will downloa
 Requirements
 ------------
 
-This package relies on usual packages for data science and astronomy: [numpy](https://numpy.org/), [scipy](https://www.scipy.org/), [pandas](https://pandas.pydata.org/), [matplotlib](https://matplotlib.org/), [astropy](https://www.astropy.org/) and [h5py](https://www.h5py.org/). In addition, it also requires [astroquery](https://github.com/astropy/astroquery/), [TAP Gaia Query](https://github.com/mbonav/tapGaia), and [scikit-image](https://scikit-image.org/docs/0.25.x/user_guide/install.html). TAP might require the installation of [lxml](https://lxml.de/).
+This package relies on usual packages for data science and astronomy: [numpy](https://numpy.org/) (v1.18.1), [scipy](https://www.scipy.org/) (v1.6.1), [pandas](https://pandas.pydata.org/) (v1.1.4), [matplotlib](https://matplotlib.org/) (v3.3.4), [astropy](https://www.astropy.org/) (v4.3.1) and [h5py](https://www.h5py.org/) (v3.2.1).
 
-The current version is guaranteed to work with the following versions of these packages:
-* numpy <= v1.18.1;
-* scipy <= v1.6.1;
-* pandas <= v1.1.4;
-* matplotlib <= v3.3.4;
-* astropy <= v4.3.1;
-* astroquery <= v0.4.7;
-* h5py <= v3.2.1;
-* tap <= v0.1;
-* lxml <= v4.6.3;
-* scikit-image <= v0.25.
-
-For the moment being, the only known compatibility issue is related to astroquery, which we explicitly require to be <= v0.4.7 during installation. Additional version requirements will be introduced in future releases if any compatibility issue arises.
+In addition, it also requires [astroquery](https://github.com/astropy/astroquery/) (v0.4.2.dev0) and [TAP Gaia Query](https://github.com/mbonav/tapGaia) (v0.1). The latter package might require the installation of [lxml](https://lxml.de/) (v4.6.3).
 
 
 Examples
@@ -106,12 +93,10 @@ Recent papers using `MADYS`:
 
 `MADYS` has already been employed, starting from its preliminary forms, in several publications, including: 
 
-* `Disk Evolution Study Through Imaging of Nearby Young Stars (DESTINYS): V721 CrA and BN CrA have wide and structured disks in polarised IR`, [Columba et al. 2025, arXiv:2511.01717](https://ui.adsabs.harvard.edu/abs/2025arXiv251101717C/abstract)
-* `The SPHERE infrared survey for exoplanets (SHINE): IV. Complete observations, data reduction and analysis, detection performances, and final results`, [Chomez et al. 2025, A&A 697, A99](https://ui.adsabs.harvard.edu/abs/2025A%26A...697A..99C/abstract)
-* `The COBREX archival survey: Improved constraints on the occurrence rate of wide-orbit substellar companions: I. A uniform re-analysis of 400 stars from the GPIES survey`, [Squicciarini et al. 2025, A&A 693, A54](https://ui.adsabs.harvard.edu/abs/2025A%26A...693A..54S/abstract)
-* `Population of giant planets around B stars from the first part of the BEAST survey`, [Delorme et al. 2024, A&A 692, A263](https://ui.adsabs.harvard.edu/abs/2024A%26A...692A.263D/abstract)
-* `Young stellar objects from the LAMOST and ZTF surveys: Physical properties, classification, and light curve analysis`, [Zhang et al. 2024, A&A 686, A269](https://ui.adsabs.harvard.edu/abs/2024A%26A...686A.269Z/abstract)
+* `The JWST Sub-Jupiters Survey: Observed Sensitivities to the Wide-Separation, Cold, Sub-Jupiter Exoplanet Population`, [Strampelli et al. 2026, arXiv:2611.21468](https://scixplorer.org/abs/2026arXiv261121468S/abstract)
+* `A Binary Flux Calibrator Reveals the Scientific Potential of Short-integration JWST MIRI Imaging to Directly Detect Sub-Jupiter Exoplanets`, [Bowens-Rubin et al. 2026, ApJ 1009, L21](https://scixplorer.org/abs/2026ApJ..1009L..21B/abstract)
 * `An imaged 15 MJup companion within a hierarchical quadruple system`, [Chomez et al. 2023, A&A 676, L10](https://ui.adsabs.harvard.edu/abs/2023A%26A...676L..10C/abstract)
+* `JWST/MIRI coronagraphic search for planets in systems with gapped exoKuiper belts and proper-motion anomalies`, [Bendahan-West et al. 2026, MNRAS 546, 2255](https://scixplorer.org/abs/2026MNRAS.546f2255B/abstract)
 * `BEAST detection of a brown dwarf and a low-mass stellar companion around the young bright B star HIP 81208`, [Viswanath et al. 2023, A&A 675, A54](https://ui.adsabs.harvard.edu/abs/2023A%26A...676L..10C/abstract)
 * `Resolved near-UV hydrogen emission lines at 40-Myr super-Jovian protoplanet Delorme 1 (AB)b. Indications of magnetospheric accretion`, [Ringqvist et al. 2023, A&A 669, L12](https://ui.adsabs.harvard.edu/abs/2023A%26A...669L..12R/abstract)
 * `Detecting planetary mass companions near the water frost-line using JWST interferometry`, [Ray et al. 2023, MNRAS 519, 2718](https://ui.adsabs.harvard.edu/abs/2023MNRAS.519.2718R/abstract)
@@ -126,7 +111,7 @@ Authors
 -----------------------
 [Vito Squicciarini](https://orcid.org/0000-0002-3122-6809), University of Exeter, UK (v.squicciarini@exeter.ac.uk)
 
-[Mariangela Bonavita](https://orcid.org/0000-0002-7520-8389), The Open University, UK
+[Mariangela Bonavita](https://orcid.org/0000-0002-7520-8389)
 
 We are grateful for your effort, and hope that these tools will contribute to your scientific work and discoveries. Please feel free to report any bug or possible improvement to the authors.
 
@@ -136,5 +121,4 @@ Please cite [Squicciarini & Bonavita (2022)](https://ui.adsabs.harvard.edu/abs/2
 
 Acknowledgements
 -----------------------
-We would like to thank Raffaele Gratton, Antoine Chomez, Sebastian Marino, Kellen Lawson, Aarynn Carter, Giovanni Strampelli for the insightful discussions and the useful tips that contributed to the improvement of this tool.
-
+We would like to thank Raffaele Gratton, Antoine Chomez, Sebastian Marino, Kellen Lawson, Aarynn Carter, Giovanni Strampelli, Rachel Bowens-Rubin, and Macarena Vega Pallauta for the insightful discussions and the useful tips that contributed to the improvement of this tool.
