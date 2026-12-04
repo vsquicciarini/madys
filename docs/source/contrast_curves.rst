@@ -24,13 +24,50 @@ The computation is mediated by the ``DetectionMap`` class. Let us analyze the sy
    
 The basic inputs needed to create an instance are therefore:
 
-* ``file``: path-like, numpy array or tuple, required. Input contrast curve. It can be:
+        - if file_type = 'appmags_separation':
+            - a 2D numpy array, with size (n_points, 2), where the first column stores apparent magnitudes, the second one separations in arcsec;
+            - a tuple (app_mags, separations), with the two items being numpy arrays as in 1);
+            - a valid .fits file containing the data, formatted as in the array case.
+        - if file_type = 'separation_appmags':
+            - a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one apparent magnitudes;
+            - a tuple (separations, app_mags), with the two items being numpy arrays as in 1);
+            - a valid .fits file containing the data, formatted as in the array case.
+        - if file_type = 'contrast_map':
+            - a 2D numpy array, with size (n_x, n_y), representing the contrasts achieved for any pixel in the original image;
+            - a valid .fits file containing the data, formatted as in the array case.
+    - file_type: string, required. It can be either:
+        - 'contrast_separation' or 'separation_contrast', if a 1D contrast curve, c(separation), with shape (n_points, 2) is provided;
+        - 'appmags_separation' or 'separation_appmags', if a 1D apparent magnitude curve, m(separation), with shape (n_points, 2) is provided;
+        - 'contrast_map', if a 2D curve(x, y) is provided. A 3D map (lambda, x, y) is accepted too.
+
+
+
+
+* ``file``: path-like, numpy array or tuple, required. Input data. It can be:
 
    * if ``file_type`` = 'contrast_separation':
 
       * a 2D numpy array, with size (n_points, 2), where the first column stores contrasts, the second one separations in arcsec;
       * a tuple (contrasts, separations), with the two items being numpy arrays as in 1);
       * a valid .fits file containing the data, formatted as in the array case. In this case, two keywords ``OBJECT`` and ``PIXTOARC`` are expected in the header, corresponding to the name of the star and the platescale in mas/px.
+
+   * if ``file_type`` = 'separation_contrast':
+
+      * a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one contrasts;
+      * a tuple (separations, contrasts), with the two items being numpy arrays as in 1);
+      * a valid .fits file containing the data, formatted as in the array case. In this case, two keywords ``OBJECT`` and ``PIXTOARC`` are expected in the header, corresponding to the name of the star and the platescale in mas/px.
+
+   * if ``file_type`` = 'appmags_separation':
+
+      * a 2D numpy array, with size (n_points, 2), where the first column stores apparent magnitudes, the second one separations in arcsec;
+      * a tuple (app_mags, separations), with the two items being numpy arrays as in 1);
+      * a valid .fits file containing the data, formatted as in the array case.
+
+   * if ``file_type`` = 'separation_appmags':
+
+      * a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one apparent magnitudes;
+      * a tuple (separations, app_mags), with the two items being numpy arrays as in 1);
+      * a valid .fits file containing the data, formatted as in the array case.
 
    * if ``file_type`` = 'contrast_map':
 
@@ -39,7 +76,8 @@ The basic inputs needed to create an instance are therefore:
 
 * ``file_type``: string, required. It can be either:
 
-      * 'contrast_separation', if a 1D curve(separation) with shape (n_points, 2) is provided;
+      * 'contrast_separation' or 'separation_contrast', if a 1D contrast curve, c(separation), with shape (n_points, 2) is provided;
+      * 'appmags_separation' or 'separation_appmags', if a 1D apparent magnitude curve, m(separation), with shape (n_points, 2) is provided;
       * 'contrast_map', if a 2D curve(x, y) is provided. A 3D map (lambda, x, y) is accepted too.
 
 * ``stellar_parameters``: dict, required. A dictionary containing information for the star under consideration. The following keywords must be present:
@@ -56,7 +94,12 @@ The basic inputs needed to create an instance are therefore:
       * 'age_error': float. Uncertainty on stellar age [Myr]. It must be larger than 0.
       * a couple 'age_min', 'age_max': float. Lower and upper values for stellar age [Myr]. 'age', 'age_min', 'age_max' must strictly satisfy the relation: age_min < age < age_max.
 
-  For extinction, two possibility exist:
+  The following keywords must be present if the input data are contrasts:
+
+      * 'app_mag': float. Apparent magnitude of the star in the 'band' band [mag];
+      * 'app_mag_error': float. Uncertainty on 'app_mag' [mag].
+
+  As for extinction, two possibility exist:
 
       * either it is set explicitly through the following doublet of keywords:
 
@@ -68,7 +111,6 @@ The basic inputs needed to create an instance are therefore:
          * 'ra': float. Right ascension of the star [deg];
          * 'dec': float. Declination of the star [deg].
          * 'ext_map': string, optional. 3D extinction map used for the computation. Possible values: 'leike', 'stilism'. Default: 'leike'. In this case, the error on ebv is always set to 0.
-
 
 In addition to this, a dictionary is required to be supplied through the keyword ``sequence_parameters`` if ``file`` is not a path to provide missing information. Its keywords are:
 
