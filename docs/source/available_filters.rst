@@ -195,6 +195,13 @@ Please notice the case-sensitive spelling.
       -  NICMOS1 @ Hubble Space Telescope F090M filter
       -  Viana et al., HST Instrument Handbook (2009)
       -  AMES-Cond, AMES-Dusty
+   *  -  H_F098M
+      -  hst
+      -  0.990
+      -  0.378
+      -  WFC3_IR @ Hubble Space Telescope F098M filter
+      -  Viana et al., HST Instrument Handbook (2009)
+      -  ATMO 2020, ATMO 2023
    *  -  H_F110W
       -  hst
       -  1.117
@@ -202,6 +209,27 @@ Please notice the case-sensitive spelling.
       -  NICMOS1/NICMOS2/NICMOS3/WFC3_IR @ Hubble Space Telescope F110W filter
       -  Viana et al., HST Instrument Handbook (2009), Kimble et al., SPIE 7010, 70101E (2008)
       -  AMES-Cond, AMES-Dusty
+   *  -  H_F127M
+      -  hst
+      -  1.275
+      -  0.225
+      -  WFC3_IR @ Hubble Space Telescope F127M filter
+      -  Viana et al., HST Instrument Handbook (2009)
+      -  ATMO 2020, ATMO 2023
+   *  -  H_F139M
+      -  hst
+      -  1.385
+      -  0.190
+      -  WFC3_IR @ Hubble Space Telescope F139M filter
+      -  Viana et al., HST Instrument Handbook (2009)
+      -  ATMO 2020, ATMO 2023
+   *  -  H_F153M
+      -  hst
+      -  1.534
+      -  0.154
+      -  WFC3_IR @ Hubble Space Telescope F153M filter
+      -  Viana et al., HST Instrument Handbook (2009)
+      -  ATMO 2020, ATMO 2023
    *  -  H_F160W
       -  hst
       -  1.526
@@ -405,6 +433,48 @@ Please notice the case-sensitive spelling.
       -  2MASS K-band filter
       -  Skrutskie et al., AJ 131, 1163 (2006)
       -  BHAC15, Geneva, MIST, PARSEC, AMES-Cond, AMES-Dusty, BT-Settl, NextGen, SB12, Sonora Bobcat, SPOTS, STAREVOL, PM13
+   *  -  Keck_J
+      -  keck_nirc2
+      -  1.250
+      -  0.234
+      -  Keck-NIRC2 J-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+   *  -  Keck_H
+      -  keck_nirc2
+      -  1.636
+      -  0.134
+      -  Keck-NIRC2 H-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+   *  -  Keck_Kp
+      -  keck_nirc2
+      -  2.127
+      -  0.079
+      -  Keck-NIRC2 K'-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+   *  -  Keck_Ks
+      -  keck_nirc2
+      -  2.150
+      -  0.078
+      -  Keck-NIRC2 K''-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+   *  -  Keck_Lp
+      -  keck_nirc2
+      -  3.787
+      -  0.035
+      -  Keck-NIRC2 L'-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
+   *  -  Keck_Ms
+      -  keck_nirc2
+      -  4.671
+      -  0.029
+      -  Keck-NIRC2 M''-band filter
+      -  https://www2.keck.hawaii.edu/inst/nirc2/filters.html (2011)
+      -  ATMO 2023, BEX-ATMO 2023, Sonora Flame-Skimmer
    *  -  Kp
       -  kepler
       -  0.6303
