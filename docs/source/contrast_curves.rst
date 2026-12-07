@@ -24,25 +24,6 @@ The computation is mediated by the ``DetectionMap`` class. Let us analyze the sy
    
 The basic inputs needed to create an instance are therefore:
 
-        - if file_type = 'appmags_separation':
-            - a 2D numpy array, with size (n_points, 2), where the first column stores apparent magnitudes, the second one separations in arcsec;
-            - a tuple (app_mags, separations), with the two items being numpy arrays as in 1);
-            - a valid .fits file containing the data, formatted as in the array case.
-        - if file_type = 'separation_appmags':
-            - a 2D numpy array, with size (n_points, 2), where the first column stores separations in arcsec, the second one apparent magnitudes;
-            - a tuple (separations, app_mags), with the two items being numpy arrays as in 1);
-            - a valid .fits file containing the data, formatted as in the array case.
-        - if file_type = 'contrast_map':
-            - a 2D numpy array, with size (n_x, n_y), representing the contrasts achieved for any pixel in the original image;
-            - a valid .fits file containing the data, formatted as in the array case.
-    - file_type: string, required. It can be either:
-        - 'contrast_separation' or 'separation_contrast', if a 1D contrast curve, c(separation), with shape (n_points, 2) is provided;
-        - 'appmags_separation' or 'separation_appmags', if a 1D apparent magnitude curve, m(separation), with shape (n_points, 2) is provided;
-        - 'contrast_map', if a 2D curve(x, y) is provided. A 3D map (lambda, x, y) is accepted too.
-
-
-
-
 * ``file``: path-like, numpy array or tuple, required. Input data. It can be:
 
    * if ``file_type`` = 'contrast_separation':
@@ -119,7 +100,6 @@ In addition to this, a dictionary is required to be supplied through the keyword
 
 Finally, an optional dictionary can be provided through the keyword ``exodmc_parameters``. This specifies the parameters of the grid for all the completeness maps created from this instance.
 
-
 Once created, the instance possesses the following attributes:
 
 * ``file``: path-like, numpy array or tuple. Corresponding to input 'file'.
@@ -146,6 +126,8 @@ Once created, the instance possesses the following attributes:
 * ``exodmc_object``: ExoDMC instance. It defines the grid of parameters across which DPM are evaluated.
 * ``mass_limits``: dict. It stores the mass_limits produced by :py:func:`DetectionMap.compute_mass_limits` to avoid repeating the computation if the model does not change.
 
+
+The detection probability map is created by averaging the results obtained at different ages. By default, a uniform distribution $\in$ [age_min, age_max] is assumed. It is possible to control this behavior using the keyword ``age_sampling``; alongside the default ``'uniform'``, valid values are ``'log-uniform'`` (uniform sampling in log space), ``'gaussian_1s'`` (a two-piece normal distribution with $\sigma_- =$ age - age\_min, $\sigma_+ =$ age\_max - age), ``'gaussian_2s'`` (a two-piece normal distribution with $\sigma_- = 0.5 \cdot (age - age\_min), $\sigma_+ = 0.5 \cdot (age\_max - age)$.
 
 
 Creation of mass curves
