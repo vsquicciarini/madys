@@ -127,9 +127,6 @@ Once created, the instance possesses the following attributes:
 * ``mass_limits``: dict. It stores the mass_limits produced by :py:func:`DetectionMap.compute_mass_limits` to avoid repeating the computation if the model does not change.
 
 
-The detection probability map is created by averaging the results obtained at different ages. By default, a uniform distribution $\in$ [age_min, age_max] is assumed. It is possible to control this behavior using the keyword ``age_sampling``; alongside the default ``'uniform'``, valid values are ``'log-uniform'`` (uniform sampling in log space), ``'gaussian_1s'`` (a two-piece normal distribution with $\sigma_- =$ age - age\_min, $\sigma_+ =$ age\_max - age), ``'gaussian_2s'`` (a two-piece normal distribution with $\sigma_- = 0.5 \cdot (age - age\_min), $\sigma_+ = 0.5 \cdot (age\_max - age)$.
-
-
 Creation of mass curves
 ----------------
 
@@ -216,6 +213,8 @@ or equivalently:
 
 
 The output of :py:func:`DetectionMap.compute_completeness_map` is a dictionary, which stores as many dictionaries as the number of filters in ``curve.band``. Each of these subdictionaries contains the keyword ``mass_dpm``, ``sma_array``, ``mass_array``, ``model``, ``extrapolate`` (see **Detection probability maps: advanced**).
+
+The detection probability map is created by averaging the results obtained at different ages. By default, a uniform distribution :math:`\in` [age_min, age_max] is assumed. It is possible to control this behavior using the keyword ``age_sampling``; alongside the default ``'uniform'``, valid values are ``'log-uniform'`` (uniform sampling in log space), ``'gaussian_1s'`` (a two-piece normal distribution with :math:`\sigma_- =` age - age\_min, :math:`\sigma_+ =` age\_max - age), ``'gaussian_2s'`` (a two-piece normal distribution with :math:`\sigma_- = 0.5 \cdot (age - age\_min)`, :math:\sigma_+ = 0.5 \cdot (age\_max - age)`.
 
 
 Temperature curves & DPM
